@@ -1,0 +1,13 @@
+{
+  "name": "rozswietl-zory-data-tools",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "fetch-boundary": "node fetch-boundary.mjs",
+    "build-hexes": "node build-hexes.mjs",
+    "import-zorki": "node import-zorki.mjs"
+  },
+  "dependencies": {
+    "h3-js": "4.5.0"
+  }
+}
