@@ -1,7 +1,8 @@
 # AGENTS.md — Rozświetl Żory
 
-Wspólne instrukcje dla agentów AI (Claude Code, GitHub Copilot) i ludzi. Wymagania: `docs/SPEC.md`,
-plan i kryteria gotowości etapów: `docs/PLAN.md`.
+Wspólne instrukcje dla agentów AI (Claude Code, GitHub Copilot) i ludzi. Wymagania: `docs/SPEC.md`
+(MVP: R1–R22, Etap 2: R23–R59), plan i kryteria gotowości etapów: `docs/PLAN.md` (MVP: Etap 0, A/B/C;
+Etap 2: E2-…), koncepcja Etapu 2 z liczbami i przykładami: `docs/GRA.md`.
 
 ## Testowanie
 
@@ -26,6 +27,13 @@ plan i kryteria gotowości etapów: `docs/PLAN.md`.
 
 `./scripts/verify.sh` buduje i uruchamia kontener (zmienia środowisko): agent uruchamia go tylko za zgodą człowieka.
 
+**Etap 2** używa tych samych komend, np. `./gradlew test --tests '*HeatTest'`, `npx vitest run src/score`,
+`npx playwright test f4.spec.ts`.
+- Od F2 testy backendu z bazą używają Testcontainers (PostgreSQL) i uruchamiają kontenery Dockera. Tak jak
+  `verify.sh`, agent uruchamia je tylko za zgodą człowieka.
+- Testy zależne od czasu (mgła, Żar, posiadłości, rajdy, ligi) używają wstrzykiwanego zegara
+  (`java.time.Clock`, `vi.useFakeTimers`, `page.clock`), nigdy `sleep` ani prawdziwego czasu.
+
 ### Gdzie leżą testy (tylko te ścieżki wolno edytować przy testowaniu)
 - Backend: `src/test/**` (po Etapie 0: `backend/src/test/**`), w tym `src/test/resources/**` (fixtures).
 - Frontend: `frontend/src/**/*.test.ts` i `*.test.tsx` obok testowanego kodu, `frontend/src/test/**` (setup),
@@ -48,14 +56,19 @@ Bez obu warunków etap nie jest skończony.
    - `@Disabled`, `assumeTrue`, `.skip`, `.only`, `test.fixme`;
    - łapanie szerokich wyjątków (`catch (Exception …)`, `assertThrows(Exception.class …)`);
    - `expect.anything()` w miejscu konkretnej wartości;
-   - podnoszenie timeoutów, żeby ukryć problem.
+   - podnoszenie timeoutów, żeby ukryć problem;
+   - zmiana liczb z SPEC lub `docs/GRA.md` w teście (np. tempa wygasania Żaru, kosztów, wzoru rajdu), żeby pasowały do kodu.
+     Rozbieżność zgłasza się jako problem w kodzie albo w dokumentacji.
 4. Test niestabilny (raz przechodzi, raz nie) zgłasza się **osobnym punktem** w raporcie, z liczbą powtórzeń i wynikami. Nie oznacza się go jako skip.
 5. **Nigdy:**
    - `terraform apply` ani `terraform destroy`;
    - `ansible-playbook` bez `--check`;
    - `az group delete`, `infra/azure/teardown.sh`, `rm -rf`, `git push --force`, `git reset --hard`;
+   - `az postgres flexible-server delete`, łączenie się z produkcyjną bazą na Azure, uruchamianie na niej migracji
+     (Flyway) albo zapytań zmieniających dane;
    - inne komendy niszczące dane lub zasoby.
-6. **Nie czyta się sekretów:** `.env*`, `*.tfstate*`, kluczy, tokenów, sekretów GitHub/Azure.
+6. **Nie czyta się sekretów:** `.env*`, `*.tfstate*`, kluczy, tokenów, sekretów GitHub/Azure, connection stringów bazy,
+   kluczy VAPID (Web Push), sekretów OAuth (logowanie Google).
 7. Bez commitów i pushy bez zgody człowieka.
 
 ### Format raportu

@@ -7,6 +7,11 @@
  - Kolekcja żorków zebranych i tych brakujących, pełne zdjęcie te odkryte wraz z datą zebrania, czarne/przyciemnione nie odkryte
  - Opis/ciekawostka danego żorka
  
-Rozszerzenia po pełnej funkcjonalności podstawy
-- ranking z zebranymi żorkami, w przypadku wszystkich żorków ranking, procentowe odkrycie całej mapy - do przemyślenia jak
-- quiz z jednym pytaniem o obiekt przy którym jest żorek, dzięki któremu będzie można go zebrać
+Rozszerzenia po pełnej funkcjonalności podstawy (rozpisane jako Etap 2: koncepcja `docs/GRA.md`, wymagania R23–R59 w `docs/SPEC.md`, etapy w `docs/PLAN.md`)
+- ranking z zebranymi żorkami, w przypadku wszystkich żorków ranking, procentowe odkrycie całej mapy → ligi tygodniowe, ranking klanów, liczniki „rozświetlone teraz / odkryte kiedykolwiek”
+- quiz z jednym pytaniem o obiekt przy którym jest żorek → quiz jako bonus po zebraniu (nie blokuje zbierania)
+- mgła wraca po 5 dniach od ostatniej wizyty, więc mapę trzeba utrzymywać, a nie tylko odkryć
+- klany i Żar: wspólne „rozgrzewanie” heksów, kolor klanu na mapie, dzielnice i ich Strażnicy
+- posiadłości: każdy gracz przejmuje do 5 heksów i stawia w nich budowle (Kuźnia, Mur, Latarnia…)
+- rajdy: klan atakuje cudze posiadłości, ale musi przyjść na miejsce i wcześniej rozgrzać okolicę
+- dla mieszkańców i turystów: Przewodnik (mieszkaniec oprowadza gościa), partnerzy z pieczątkami, wydarzenia miejskie
