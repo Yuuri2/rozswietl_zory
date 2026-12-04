@@ -83,4 +83,12 @@ describe('GuildView (R15)', () => {
     expect(leaveGuild).toHaveBeenCalled()
     expect(await screen.findByText(t.guild.none)).toBeInTheDocument()
   })
+
+  it('brak wolnych kolorów (LIMIT_REACHED) → tekst o kolorach, nie o heksach', async () => {
+    const createGuild = vi.fn().mockRejectedValue(new ApiError('LIMIT_REACHED', 409))
+    render(<GuildView actions={{ ...actionsStub, createGuild }} onChanged={vi.fn()} />)
+    await userEvent.type(await screen.findByLabelText(t.guild.nameLabel), 'Trzynasta')
+    await userEvent.click(screen.getByRole('button', { name: t.guild.create }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(t.guild.noColors)
+  })
 })

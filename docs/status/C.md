@@ -22,26 +22,49 @@ więc C założyła `frontend/` (pliki główne frontu należą do C) i kontrakt
   atak > saldo → wyłączony; cooldown → „Dostępne za 1 h 20 min”; tarcza, własna gildia, porzucenie z potwierdzeniem.
 - Commit: `[C2] panel heksa`
 
-### C3. Gildie, ranking, kolekcja — frontend ZIELONO, backend NIEROZPOCZĘTY
-- `ui/guild/GuildView.tsx`, `ui/ranking/RankingView.tsx`, `ui/collection/CollectionView.tsx`, `ui/useAsync.ts`.
-- Testy: 2 odebrane → „2 / 32” i 30 sylwetek; ranking gildia 7 heksów przed 5; NAME_TAKEN, GUILD_FULL, 404 kodu, wyjście.
-- Backend (`guild/`, `ranking/`, `V1_2*`, `*GuildTest`, `*RankingTest`): czeka na szkielet `backend/` (Etap 0 / A:
-  przeniesienie Gradle, `V1__schema.sql`, `CurrentPlayer`, `IncomeSettler`).
+### C3. Gildie, ranking, kolekcja — ZIELONO
+- Frontend: `ui/guild/GuildView.tsx`, `ui/ranking/RankingView.tsx`, `ui/collection/CollectionView.tsx`, `ui/useAsync.ts`.
+  Testy: 2 odebrane → „2 / 32” i 30 sylwetek; ranking gildia 7 heksów przed 5; NAME_TAKEN, GUILD_FULL, 404 kodu,
+  LIMIT_REACHED (brak kolorów), wyjście z potwierdzeniem.
+- Backend: `guild/` (`GuildController`, `GuildService`, `NameFilter`), `ranking/` (`RankingController`, `RankingService`),
+  migracja `V1_201__guild_name_ci.sql` (nazwa unikalna bez względu na wielkość liter).
+  - kolor: pierwszy wolny z `game.guild.colors`; kod: 6 znaków `[A-HJ-NP-Z2-9]`; join blokuje wiersz gildii (`for update`);
+  - ostatni członek wychodzi → gildia usunięta, heksy zostają przy graczu;
+  - ranking woła `IncomeSettler.settleAll()` przed liczeniem; gildie po heksach, remis po sumie członków.
+- Testy: `GuildTest` (18): 31. członek → 409 GUILD_FULL, nazwa zajęta (też inna wielkość liter) → 409 NAME_TAKEN,
+  druga gildia / join w gildii → 409 ALREADY_IN_GUILD, ostatni wychodzi → brak gildii, 12 unikalnych kolorów, 13. → 409,
+  nazwa 2/25 znaków i wulgaryzm → 400 INVALID, kod małymi literami, 404, 401.
+  `RankingTest` (7): 7 heksów przed 5 mimo mniejszej sumy, remis po sumie, top 20 / top 10, settleAll wołane, 401.
+- Commit: `[C3] gildie, ranking, kolekcja (backend + UI)`
 
-Wynik (2026-12-04 23:46):
+Wynik (2026-12-05 00:40):
 ```
-$ cd frontend && npx vitest run src/ui
- Test Files  8 passed (8)
-      Tests  51 passed (51)
-$ npm run build
-✓ built in 301ms
+$ cd backend && sg docker -c "./gradlew test --tests '*GuildTest' --tests '*RankingTest'"
+BUILD SUCCESSFUL in 33s
+GuildTest tests="18" skipped="0" failures="0" errors="0"
+RankingTest tests="7" skipped="0" failures="0" errors="0"
+$ cd backend && sg docker -c "./gradlew test"      # cały backend
+BUILD SUCCESSFUL in 31s
+ApiErrorTest 9, ContextLoadsTest 4, ContractExamplesTest 16, GuildTest 18, RankingTest 7 — 0 failures, 0 errors
+$ cd frontend && npx vitest run
+ Test Files  9 passed (9)
+      Tests  59 passed (59)
+$ npx tsc -b && npx vite build --outDir <scratchpad>
+✓ built
 ```
 
 ## Bieżący etap
-C3 backend — zablokowany przez brak `backend/`.
+C4 (integracja) — czeka na S1 (B1–B3, A2 scalone).
 
 ## Blokady
-- Brak szkieletu backendu (Etap 0).
+- C4: brak modułów B (`state/session.ts`, `state/game.ts`, `map/GameMap.tsx`, `api/index.ts`).
+
+## Uwagi
+- `frontend/dist/` należy do `root` (build w Dockerze z montowaniem?) → `npm run build` lokalnie kończy się
+  `EACCES … unlink frontend/dist/assets/…`. Kod się buduje (sprawdzone z `--outDir` poza repo). Naprawa (człowiek):
+  `sudo chown -R $USER frontend/dist` albo usunąć `frontend/dist`.
+- Docker w sesjach: grupa `docker` nieaktywna; testy backendu przez `sg docker -c "./gradlew test …"`.
 
 ## Wysłane prośby
 - `docs/requests/C-do-B-01.md` — kontrakty frontu UI↔B.
+- `docs/requests/C-do-MAIN-01.md` — `409 LIMIT_REACHED` dla `POST /api/guilds` w CONTRACTS.md.

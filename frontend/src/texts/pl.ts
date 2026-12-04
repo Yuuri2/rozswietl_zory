@@ -118,6 +118,7 @@ const pl = {
     nameTooLong: 'Nazwa może mieć najwyżej 24 znaki.',
     codeInvalid: 'Kod ma 6 znaków.',
     notFound: 'Nie ma gildii z tym kodem.',
+    noColors: 'Wszystkie kolory gildii są zajęte. Dołącz do istniejącej gildii.',
   },
 
   ranking: {

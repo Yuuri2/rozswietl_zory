@@ -26,7 +26,9 @@ export function GuildView({ actions, onChanged }: GuildViewProps) {
       setData(await action())
       await onChanged()
     } catch (err) {
-      setError(err instanceof ApiError && err.status === 404 ? t.guild.notFound : messageFor(err))
+      if (err instanceof ApiError && err.status === 404) setError(t.guild.notFound)
+      else if (err instanceof ApiError && err.code === 'LIMIT_REACHED') setError(t.guild.noColors)
+      else setError(messageFor(err))
     } finally {
       setBusy(false)
     }
