@@ -1,0 +1,11 @@
+{
+  "players": [
+    { "nick": "Bartek", "total": 1520, "guildName": "Rozświetlacze" },
+    { "nick": "Ala", "total": 910, "guildName": "Rozświetlacze" },
+    { "nick": "Celina", "total": 400, "guildName": null }
+  ],
+  "guilds": [
+    { "name": "Rozświetlacze", "color": "#e4572e", "hexCount": 4, "total": 2430 },
+    { "name": "Strażnicy Rynku", "color": "#29335c", "hexCount": 1, "total": 260 }
+  ]
+}

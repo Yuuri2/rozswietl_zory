@@ -26,8 +26,9 @@ Zasada: każdy plik ma dokładnie jednego właściciela. Plik `OWNERS` (Etap 0) 
 |---|---|---|
 | **A** | Backend gry + dane | `backend/**` **poza** pakietami `guild/` i `ranking/` (i ich testami) oraz migracjami `V1_2*`; `tools/**`; `docs/status/A.md` |
 | **B** | Mapa, GPS, stan gry, klient API | `frontend/src/api/**`, `frontend/src/state/**`, `frontend/src/gps/**`, `frontend/src/geo/**`, `frontend/src/map/**`; `docs/status/B.md` |
-| **C** | UI, gildie i ranking (backend), integracja, infra | `frontend/src/ui/**`, `frontend/src/texts/**`, `frontend/src/styles/**`, `frontend/src/App.tsx`, `frontend/src/main.tsx`, pliki bezpośrednio w `frontend/` (`package.json`, `package-lock.json`, `vite.config.ts`, `tsconfig*.json`, `index.html`…), `frontend/public/**`; `backend/src/main/java/**/guild/**`, `backend/src/main/java/**/ranking/**`, odpowiadające im testy, migracje `backend/src/main/resources/db/migration/V1_2*`; `infra/**`, `Dockerfile`, `.dockerignore`, `.github/**`, `scripts/**`, `e2e/**`; `docs/status/C.md` |
-| **Główna** | Etap 0, kontrakty, scalanie | `contracts/**`, `frontend/src/contracts/**`, `docs/**` (poza `docs/status/*` i `docs/requests/*`), `OWNERS`, `.claude/**`, `AGENTS.md`, `README.md`, `MVP.md`, `.gitignore`, `.gitattributes`, `backend/src/main/resources/db/migration/V1__schema.sql`, `docker-compose.dev.yml` |
+| **C** | UI, gildie i ranking (backend), integracja | `frontend/src/ui/**`, `frontend/src/texts/**`, `frontend/src/styles/**`, `frontend/src/App.tsx`, `frontend/src/main.tsx`, pliki bezpośrednio w `frontend/` (`package.json`, `package-lock.json`, `vite.config.ts`, `tsconfig*.json`, `index.html`…), `frontend/public/**`; `backend/src/main/java/**/guild/**`, `backend/src/main/java/**/ranking/**`, odpowiadające im testy, migracje `backend/src/main/resources/db/migration/V1_2*`; `e2e/**`; `docs/status/C.md` |
+| **Człowiek (Azure)** | Wdrożenie, commity, scalanie | wykonuje `docs/AZURE.md`; `docs/status/AZURE.md`; robi wszystkie commity i scalenia do `main` |
+| **Główna** | Etap 0, kontrakty, scalanie | `contracts/**`, `frontend/src/contracts/**`, `docs/**` (poza `docs/status/*` i `docs/requests/*`), `OWNERS`, `.claude/**`, `AGENTS.md`, `README.md`, `MVP.md`, `.gitignore`, `.gitattributes`, `backend/src/main/resources/db/migration/V1__schema.sql`, `docker-compose.dev.yml`, `Dockerfile`, `.dockerignore`, `infra/**`, `scripts/**`, `.github/**` |
 
 Pliki wspólne, których nie zmienia żadna z sesji A/B/C: kontrakty, schemat `V1__schema.sql`, `OWNERS`, instrukcje.
 Zmianę zgłasza się w `docs/requests/` (niżej). Wykonuje ją sesja główna albo człowiek.
@@ -36,7 +37,8 @@ Zmianę zgłasza się w `docs/requests/` (niżej). Wykonuje ją sesja główna a
 - Etap 0: ~2 h (sesja główna).
 - A: ~6 h. Ma najwięcej logiki, ale logika jest w jednym miejscu i bez integracji UI.
 - B: ~5 h.
-- C: ~6 h, w tym przygotowanie Azure.
+- C: ~5–6 h.
+- Człowiek (Azure): ~1 h rozłożona na S0–S3 (`docs/AZURE.md`) + commity i scalanie.
 
 ## Praca równoległa 3 sesji AI
 1. **Osobne katalogi gita.** `scripts/worktrees.sh` (Etap 0) tworzy `../rz-A`, `../rz-B` i `../rz-C` na branchach
@@ -57,14 +59,13 @@ Zmianę zgłasza się w `docs/requests/` (niżej). Wykonuje ją sesja główna a
      `git merge main`) i zapisuje wykonanie w swoim pliku statusu.
 5. **Status.** Każda sesja prowadzi tylko swój plik `docs/status/<ROLA>.md`: zrobione etapy (z wynikiem komendy
    „Gotowe gdy”), bieżący etap, blokady, wysłane prośby.
-6. **Commity.** Zgodnie z `AGENTS.md`: bez commitów bez zgody człowieka.
-   - Człowiek może dać zgodę z góry w prompcie startowym, na commity **tylko na własnym branchu** po zielonym etapie,
-     z prefiksem etapu, np. `[A3] eventy`.
-   - Push i scalanie do `main` robi sesja główna albo człowiek.
-7. **Scalanie.** W punktach S1–S3 sesja główna robi `git merge agent/A agent/B agent/C` do `main`. Dzięki rozłącznej
-   własności scalanie nie ma konfliktów. Po scaleniu każda sesja robi `git merge main` u siebie.
-8. **Zgody na Dockera.** Testy z Testcontainers i `docker compose` uruchamiają kontenery. Zgodnie z `AGENTS.md` wymagają
-   zgody człowieka, którą może on dać w prompcie startowym sesji. Bez zgody testy backendu kończą się werdyktem CZĘŚCIOWO.
+6. **Commity robi człowiek.** Sesje AI nie commitują. Po zielonym etapie sesja zapisuje w `docs/status/<ROLA>.md`
+   gotową wiadomość commita z prefiksem etapu (np. `[A3] eventy`), a człowiek commituje w jej katalogu.
+7. **Scalanie.** W punktach S1–S3 człowiek robi `git merge agent/A agent/B agent/C` na `main`. Sesja główna
+   wcześniej sprawdza testy na każdym branchu i po scaleniu na `main`. Dzięki rozłącznej własności scalanie nie ma
+   konfliktów. Po scaleniu człowiek (albo sesja na jego prośbę, bez commitu) robi `git merge main` w katalogach sesji.
+8. **Zgody na Dockera.** Człowiek dał zgodę na Testcontainers i `docker compose` (baza dev) dla tego projektu.
+   Dotyczy tylko kontenerów testowych i deweloperskich; komendy `az` i deploy wykonuje człowiek.
 
 ## Kontrakty (Etap 0; potem zmienia je tylko sesja główna, commitem `[CONTRACT]`)
 1. **`docs/CONTRACTS.md`**: wszystko poniżej, z przykładami.
@@ -256,12 +257,7 @@ Zmianę zgłasza się w `docs/requests/` (niżej). Wykonuje ją sesja główna a
 
 ## Ścieżka C — UI, gildie i ranking, integracja, infra
 
-**C0. Azure: skrypty i pierwszy deploy**
-- Cel: grupa zasobów, ACR, PostgreSQL Flexible (B1ms, baza `rozswietl`), środowisko i aplikacja ACA (ingress external, port 8080, sekrety bazy), skrypt deployu obrazu.
-- Zakres: `infra/azure/setup.sh`, `infra/azure/deploy.sh`, `infra/README.md`.
-- Zależy od: Etap 0 (Dockerfile). Skrypty **uruchamia człowiek** po `az login`; sesja C ich nie wykonuje.
-- Gotowe gdy: po uruchomieniu przez człowieka `curl -s -o /dev/null -w '%{http_code}' https://<fqdn>/api/hexes` → `200`.
-- Wycofanie: usunięcie grupy zasobów robi człowiek w portalu (agent nie usuwa zasobów, `AGENTS.md`).
+**Azure (człowiek).** Kroki, komendy i harmonogram: `docs/AZURE.md`. Wynik po S0: `curl -s -o /dev/null -w '%{http_code}' https://<fqdn>/api/hexes` → `200`.
 
 **C1. Onboarding, HUD, baner lokalizacji**
 - Cel: ekran nicku (z błędami `NICK_TAKEN`/`INVALID`), informacja „nie wygaszaj ekranu”, HUD (saldo, suma, heksy X/5, gildia), baner braku zgody na lokalizację, nawigacja między widokami, wszystkie teksty w `texts/pl.ts` (R5, R20, R21, R25).
@@ -302,8 +298,8 @@ Zmianę zgłasza się w `docs/requests/` (niżej). Wykonuje ją sesja główna a
   - kolekcja: 2 odebrane → „2 / 32” i 30 sylwetek.
 
 **C4. Integracja i E2E**
-- Cel: `App.tsx` na prawdziwych modułach B (bez zaślepek), pełna pętla na lokalnym backendzie, obraz Docker, deploy.
-- Zakres: `frontend/src/App.tsx`, `main.tsx`, `Dockerfile`, `e2e/game.spec.ts` (stretch).
+- Cel: `App.tsx` na prawdziwych modułach B (bez zaślepek), pełna pętla na lokalnym backendzie.
+- Zakres: `frontend/src/App.tsx`, `main.tsx`, `e2e/game.spec.ts` (stretch).
 - Zależy od: S1.
 - Gotowe gdy: `./scripts/verify.sh` → `VERIFY OK` (za zgodą) i ręczna pętla z Chrome DevTools → Sensors:
   nick → wizyta → +10 → przejęcie → ulepszenie → odbiór Żorka.
@@ -314,8 +310,8 @@ Zmianę zgłasza się w `docs/requests/` (niżej). Wykonuje ją sesja główna a
 ## Punkty synchronizacji (prowadzi sesja główna)
 | # | Kiedy | Co łączymy | Test |
 |---|---|---|---|
-| S0 | Koniec Etapu 0 | Commit `[E0]` na `main`, `scripts/worktrees.sh`, start sesji A/B/C | Komendy „Gotowe gdy” Etapu 0 |
-| S1 | A2 + B1–B3 + C1 | Scalenie `agent/*` → `main`; front bez mocka na lokalnym backendzie; pierwszy deploy przez C0 | Ręcznie: nick, wizyta, mgła znika, +10 pkt; `curl https://<fqdn>/api/hexes` = 200 |
+| S0 | Koniec Etapu 0 | Człowiek commituje `[E0]` na `main`, uruchamia `scripts/worktrees.sh`, startuje sesje A/B/C; Azure kroki 0–5 już gotowe | Komendy „Gotowe gdy” Etapu 0 |
+| S1 | A2 + B1–B3 + C1 | Scalenie `agent/*` → `main` (człowiek); front bez mocka na lokalnym backendzie; pierwszy prawdziwy deploy (`docs/AZURE.md` kroki 6–7) | Ręcznie: nick, wizyta, mgła znika, +10 pkt; `curl https://<fqdn>/api/hexes` = 200 |
 | S2 | A3–A4 + B4 + C2–C3 | Pełna pętla gry, scalenie, deploy | Wszystkie testy A/B/C zielone na `main`; ręczna pętla z dwóch kart Chrome (dwie gildie, atak) |
 | S3 | C4 | Wersja demo, test w terenie, kod QR | Testy manualne 1–9 ze SPEC na Androidzie; wybrana metoda fake GPS przećwiczona |
 
@@ -344,7 +340,7 @@ Przy opóźnieniu sesja główna przesuwa etapy „Powinno być” na koniec i z
 | R18, R19 | C3 |
 | R20 | A2, B1, C1 |
 | R21 | B3, C1 |
-| R22 | Etap 0, C0, C4 |
+| R22 | Etap 0, Azure (`docs/AZURE.md`), C4 |
 | R23 | A1 |
 | R24 | A2, B3 |
 | R25 | Etap 0, C1 |
@@ -357,7 +353,7 @@ Przeczytaj: AGENTS.md, docs/SPEC.md, docs/PLAN.md (sekcje „Podział własnośc
 i swoją ścieżkę), docs/CONTRACTS.md, docs/status/<X>.md, docs/requests/*-do-<X>-*.md.
 Zmieniasz tylko swoje ścieżki. Zmiana kontraktu lub cudzego pliku = prośba w docs/requests/.
 Rób etapy swojej ścieżki po kolei. Po każdym uruchom komendę z „Gotowe gdy” i zapisz wynik w docs/status/<X>.md.
-Zgody człowieka: [Testcontainers/docker compose: TAK|NIE] [commity na agent/<X> po zielonym etapie: TAK|NIE].
+Zgoda na Testcontainers i docker compose: TAK. Nie commitujesz: po zielonym etapie zapisz w statusie gotową wiadomość commita.
 Zacznij od etapu <X1>.
 ```
 

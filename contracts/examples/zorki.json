@@ -1,0 +1,35 @@
+[
+  {
+    "id": "1",
+    "nr": 1,
+    "name": "Żorek z książką",
+    "lat": 50.047444,
+    "lng": 18.692333,
+    "hex": "891e059b047ffff",
+    "description": "Żorek czytający książkę.",
+    "funFact": "Ciekawostka wkrótce.",
+    "photo": null
+  },
+  {
+    "id": "2",
+    "nr": 2,
+    "name": "Żorek z pochodnią",
+    "lat": 50.044417,
+    "lng": 18.698722,
+    "hex": "891e059b063ffff",
+    "description": "Żorek z pochodnią.",
+    "funFact": "Ciekawostka wkrótce.",
+    "photo": null
+  },
+  {
+    "id": "9",
+    "nr": 9,
+    "name": "Żorek rycerz",
+    "lat": 50.045639,
+    "lng": 18.693972,
+    "hex": "891e059b047ffff",
+    "description": "Żorek w zbroi.",
+    "funFact": "Ciekawostka wkrótce.",
+    "photo": "/photos/9.jpg"
+  }
+]

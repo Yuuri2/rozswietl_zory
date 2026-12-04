@@ -1,0 +1,18 @@
+# Kontekst budowy obrazu: tylko frontend/, contracts/, backend/ bez artefaktów (mało danych dla az acr build).
+.git
+.github
+.claude
+.idea
+.vscode
+docs
+e2e
+infra
+scripts
+tools
+*.md
+**/node_modules
+**/dist
+**/build
+**/.gradle
+**/.env*
+backend/src/main/resources/static
