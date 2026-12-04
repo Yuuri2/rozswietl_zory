@@ -1,0 +1,45 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./gradlew test)",
+      "Bash(./gradlew test *)",
+      "Bash(./gradlew check)",
+      "Bash(./gradlew check *)",
+      "Bash(npx vitest run)",
+      "Bash(npx vitest run *)",
+      "Bash(npm test)",
+      "Bash(npm test *)",
+      "Bash(npx playwright test)",
+      "Bash(npx playwright test *)",
+      "Bash(git status)",
+      "Bash(git status *)",
+      "Bash(git diff)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git show *)",
+      "Bash(git ls-files *)",
+      "Bash(git rev-parse *)"
+    ],
+    "ask": [
+      "Bash(git push)",
+      "Bash(git push *)",
+      "Bash(ansible-playbook *)",
+      "Bash(./scripts/verify.sh)",
+      "Bash(./scripts/verify.sh *)"
+    ],
+    "deny": [
+      "Bash(terraform apply)",
+      "Bash(terraform apply *)",
+      "Bash(terraform destroy)",
+      "Bash(terraform destroy *)",
+      "Bash(rm -rf *)",
+      "Bash(az group delete *)",
+      "Bash(./infra/azure/teardown.sh)",
+      "Bash(./infra/azure/teardown.sh *)",
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Read(**/*.tfstate)",
+      "Read(**/*.tfstate.*)"
+    ]
+  }
+}
