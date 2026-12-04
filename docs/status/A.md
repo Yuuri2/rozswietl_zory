@@ -6,7 +6,7 @@
   - Komenda: `cd backend; .\gradlew.bat test --tests '*DataTest' --tests '*StaticApiTest'`
   - Wynik: `BUILD SUCCESSFUL in 27s`; 5 testów, 0 failures, 0 errors, 0 skipped.
   - Walidacja generatora: `grid count=630, unique=630, resolution=9, invalid/outside=0`; `zorki count=32, unique ids=32, grid/bbox failures=0, sorted=true`.
-  - Proponowany commit: `[A1] generate city hex and Zorek data` (nieutworzony).
+  - Uwzględniono w commicie `[A1-A4] implement gameplay backend path A`.
 
 ### Etapy A2–A4
 - **A2 — gracze, token, wizyty i mgła** — rejestracja i profil gracza, walidacja nicku, token przechowywany wyłącznie jako hash, wizyty, obecność, mgła i czyszczenie wizyt.
@@ -19,7 +19,7 @@
   - Pierwszy przebieg miał 1 niepowodzenie w fixture ataku: wizyta dodawała 10 pkt przed asercją salda. Przygotowanie salda przeniesiono za wizytę; następny przebieg przeszedł bez zmian asercji.
 
 ## Bieżący etap
-A1–A4 zakończone i zweryfikowane. Zmiany pozostają niezatwierdzone; czekają na synchronizację gałęzi zgodnie z S2.
+A1–A4 zakończone i zweryfikowane. Commit `12d1791` wypchnięty na `origin/agent/A`; dalsze scalanie zgodnie z S2.
 
 ## Blokady
 brak
