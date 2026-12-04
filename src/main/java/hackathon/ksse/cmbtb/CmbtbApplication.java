@@ -9,5 +9,4 @@ public class CmbtbApplication {
 	public static void main(String[] args) {
 		SpringApplication.run(CmbtbApplication.class, args);
 	}
-
 }
