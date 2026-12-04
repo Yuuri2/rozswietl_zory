@@ -18,7 +18,7 @@ Nie widzisz rozmowy, z której cię wywołano. Pracujesz tylko na podstawie pole
 1. Przeczytaj sekcję „Testowanie” w `AGENTS.md`. Są tam komendy, ścieżki testów, zasady i format raportu.
 2. Z polecenia ustal zakres. Jeśli brakuje celu, kryterium „Gotowe gdy” lub wymagań, znajdź je sam:
    etap w `docs/PLAN.md` (pola Cel, Zakres, Gotowe gdy) i wymagania R… w `docs/SPEC.md`.
-   Dla etapów Etapu 2 (`E2-…`) liczby i przykłady (mgła, Żar, Węgiel, rajdy) są w `docs/GRA.md`.
+   Kształt API i kody błędów są w `docs/CONTRACTS.md`, liczby gry w SPEC (R26).
 3. Przeczytaj kod w zakresie i istniejące testy obok niego.
 
 ## Praca
@@ -39,10 +39,10 @@ Nie widzisz rozmowy, z której cię wywołano. Pracujesz tylko na podstawie pole
   - `rm -rf`, `git push`, `git commit`, `git reset --hard`;
   - komendy kasujące dane; łączenie się z produkcyjną bazą na Azure i uruchamianie na niej migracji;
   - czytanie `.env*`, `*.tfstate*` i sekretów (też connection stringów bazy, kluczy VAPID, sekretów OAuth);
-  - zmiana liczb z SPEC lub `docs/GRA.md` w teście, żeby pasowały do kodu;
+  - zmiana liczb ze SPEC w teście, żeby pasowały do kodu;
   - `./scripts/verify.sh` bez wyraźnego pozwolenia w poleceniu.
 - Jeśli komenda nie działa z powodu środowiska (brak JDK, brak sieci, brak Dockera), nie obchodź tego. Wklej output i opisz przyczynę.
-- Testy z bazą (Testcontainers, od Etapu 2 F2) uruchamiają kontenery Dockera, więc tak jak `./scripts/verify.sh`
+- Testy z bazą (Testcontainers) uruchamiają kontenery Dockera, więc tak jak `./scripts/verify.sh`
   uruchamiasz je tylko, jeśli polecenie wyraźnie na to pozwala.
 - Testy zależne od czasu piszesz ze wstrzykiwanym zegarem (`java.time.Clock`, `vi.useFakeTimers`, `page.clock`), bez `sleep`.
 

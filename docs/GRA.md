@@ -1,7 +1,8 @@
 # Rozświetl Żory — Etap 2: klany, posiadłości, rajdy, Żar
 
-Status: **koncepcja zaakceptowana do dalszych prac, po hackathonie.** Nie zmienia MVP (`docs/SPEC.md` R1–R22).
-Wymagania wyciągnięte z tego dokumentu: `docs/SPEC.md` → „Etap 2” (R23–R59). Etapy: `docs/PLAN.md` → „Etap 2”.
+Status: **wizja po hackathonie, wstrzymana.** Nie obowiązuje sesji implementujących MVP (`docs/SPEC.md`, R1–R26).
+MVP wdraża uproszczoną wersję: gildie zamiast klanów, maks. 5 heksów gracza z dwiema ścieżkami ulepszeń zamiast
+budowli, atak punktami zamiast rajdów, mgła 12 h zamiast 5 dni. Wstrzymane wymagania i etapy: `docs/ETAP2.md`.
 Wszystkie liczby to **wartości startowe**, do strojenia po pilotażu (§16).
 
 ## Po co

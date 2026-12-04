@@ -14,7 +14,7 @@ Możesz nie widzieć rozmowy, z której cię wywołano, ani instrukcji repozytor
 ## Na start
 1. Z polecenia ustal zakres: etap z `docs/PLAN.md`, katalog albo bieżące zmiany (`git status --short`, `git diff HEAD --stat`).
 2. Dla zakresu znajdź w `docs/PLAN.md` pola Cel, Zakres i Gotowe gdy (komenda), a w `docs/SPEC.md` wymagania R… i przypadki brzegowe.
-   Dla etapów Etapu 2 (`E2-…`) liczby i przykłady (mgła, Żar, Węgiel, rajdy) są w `docs/GRA.md`.
+   Kształt API i kody błędów są w `docs/CONTRACTS.md`, liczby gry w SPEC (R26).
 3. Przeczytaj kod w zakresie i istniejące testy obok niego.
 
 ## Komendy testowe
@@ -47,9 +47,9 @@ Możesz nie widzieć rozmowy, z której cię wywołano, ani instrukcji repozytor
    - `rm -rf`, `git commit`, `git push`, `git reset --hard`;
    - komendy kasujące dane; łączenie się z produkcyjną bazą na Azure i uruchamianie na niej migracji;
    - czytanie `.env*`, `*.tfstate*` i sekretów (też connection stringów bazy, kluczy VAPID, sekretów OAuth);
-   - zmiana liczb z SPEC lub `docs/GRA.md` w teście, żeby pasowały do kodu.
+   - zmiana liczb ze SPEC w teście, żeby pasowały do kodu.
 6. Gdy komenda nie działa z powodu środowiska, wklej output i opisz przyczynę. Nie obchodź problemu.
-   Testy z bazą (Testcontainers, od Etapu 2 F2) uruchamiają kontenery Dockera, więc tak jak `./scripts/verify.sh`
+   Testy z bazą (Testcontainers) uruchamiają kontenery Dockera, więc tak jak `./scripts/verify.sh`
    uruchamiasz je tylko, jeśli polecenie wyraźnie na to pozwala.
    Testy zależne od czasu piszesz ze wstrzykiwanym zegarem (`java.time.Clock`, `vi.useFakeTimers`, `page.clock`), bez `sleep`.
 7. Etap jest skończony, gdy komenda z „Gotowe gdy” przechodzi i raport ma werdykt ZIELONO z prawdziwym outputem.

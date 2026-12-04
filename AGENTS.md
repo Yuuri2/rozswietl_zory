@@ -1,8 +1,10 @@
 # AGENTS.md — Rozświetl Żory
 
 Wspólne instrukcje dla agentów AI (Claude Code, GitHub Copilot) i ludzi. Wymagania: `docs/SPEC.md`
-(MVP: R1–R22, Etap 2: R23–R59), plan i kryteria gotowości etapów: `docs/PLAN.md` (MVP: Etap 0, A/B/C;
-Etap 2: E2-…), koncepcja Etapu 2 z liczbami i przykładami: `docs/GRA.md`.
+(MVP na hackathon: R1–R26), plan, podział na sesje A/B/C i kryteria gotowości etapów: `docs/PLAN.md`,
+kontrakty API: `docs/CONTRACTS.md`. Wizja po hackathonie (nie obowiązuje): `docs/GRA.md`, `docs/ETAP2.md`.
+Sesje równoległe: rola w zmiennej `OWNER` (A/B/C), własność ścieżek w `OWNERS`, status w `docs/status/<ROLA>.md`,
+prośby między sesjami w `docs/requests/`.
 
 ## Testowanie
 
@@ -27,11 +29,10 @@ Etap 2: E2-…), koncepcja Etapu 2 z liczbami i przykładami: `docs/GRA.md`.
 
 `./scripts/verify.sh` buduje i uruchamia kontener (zmienia środowisko): agent uruchamia go tylko za zgodą człowieka.
 
-**Etap 2** używa tych samych komend, np. `./gradlew test --tests '*HeatTest'`, `npx vitest run src/score`,
-`npx playwright test f4.spec.ts`.
-- Od F2 testy backendu z bazą używają Testcontainers (PostgreSQL) i uruchamiają kontenery Dockera. Tak jak
-  `verify.sh`, agent uruchamia je tylko za zgodą człowieka.
-- Testy zależne od czasu (mgła, Żar, posiadłości, rajdy, ligi) używają wstrzykiwanego zegara
+Przykłady z planu: `./gradlew test --tests '*HexTest'`, `npx vitest run src/map`, `npx vitest run src/ui/hex`.
+- Testy backendu używają Testcontainers (PostgreSQL) i uruchamiają kontenery Dockera. Tak jak `verify.sh`, agent
+  uruchamia je tylko za zgodą człowieka (może być dana w prompcie startowym sesji, `docs/PLAN.md`).
+- Testy zależne od czasu (mgła 12 h, eventy, cooldown Żorków, przychód, tarcza, uszkodzenia) używają wstrzykiwanego zegara
   (`java.time.Clock`, `vi.useFakeTimers`, `page.clock`), nigdy `sleep` ani prawdziwego czasu.
 
 ### Gdzie leżą testy (tylko te ścieżki wolno edytować przy testowaniu)
@@ -57,7 +58,7 @@ Bez obu warunków etap nie jest skończony.
    - łapanie szerokich wyjątków (`catch (Exception …)`, `assertThrows(Exception.class …)`);
    - `expect.anything()` w miejscu konkretnej wartości;
    - podnoszenie timeoutów, żeby ukryć problem;
-   - zmiana liczb z SPEC lub `docs/GRA.md` w teście (np. tempa wygasania Żaru, kosztów, wzoru rajdu), żeby pasowały do kodu.
+   - zmiana liczb z SPEC (R26, np. 12 h mgły, spadku przychodu, kosztów ulepszeń, obrony) w teście, żeby pasowały do kodu.
      Rozbieżność zgłasza się jako problem w kodzie albo w dokumentacji.
 4. Test niestabilny (raz przechodzi, raz nie) zgłasza się **osobnym punktem** w raporcie, z liczbą powtórzeń i wynikami. Nie oznacza się go jako skip.
 5. **Nigdy:**

@@ -7,7 +7,9 @@
  - Kolekcja żorków zebranych i tych brakujących, pełne zdjęcie te odkryte wraz z datą zebrania, czarne/przyciemnione nie odkryte
  - Opis/ciekawostka danego żorka
  
-Rozszerzenia po pełnej funkcjonalności podstawy (rozpisane jako Etap 2: koncepcja `docs/GRA.md`, wymagania R23–R59 w `docs/SPEC.md`, etapy w `docs/PLAN.md`)
+**Aktualny zakres na hackathon: `docs/SPEC.md`** (mgła 12 h, punkty za heksy, eventy z mnożnikami, Żorki jako stałe punkty odbioru, maks. 5 heksów gracza z ulepszeniami Przychód albo Obrona i spadkiem przychodu 5%/dzień, atak punktami, gildie).
+
+Rozszerzenia po pełnej funkcjonalności podstawy (wizja wstrzymana: `docs/GRA.md`, `docs/ETAP2.md`)
 - ranking z zebranymi żorkami, w przypadku wszystkich żorków ranking, procentowe odkrycie całej mapy → ligi tygodniowe, ranking klanów, liczniki „rozświetlone teraz / odkryte kiedykolwiek”
 - quiz z jednym pytaniem o obiekt przy którym jest żorek → quiz jako bonus po zebraniu (nie blokuje zbierania)
 - mgła wraca po 5 dniach od ostatniej wizyty, więc mapę trzeba utrzymywać, a nie tylko odkryć
