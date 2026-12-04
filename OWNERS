@@ -1,0 +1,52 @@
+# Właściciele ścieżek (docs/PLAN.md, „Podział własności”). Sprawdza go hook .claude/hooks/owner-only.sh,
+# gdy sesja ma zmienną OWNER (A, B, C). Bez OWNER (sesja główna, człowiek) hook nie blokuje.
+#
+# Format: <ROLA> <wzorzec>. Wzorce względem katalogu głównego repo:
+#   **  dowolna liczba katalogów (także zero), np. backend/** albo backend/**/guild/**
+#   *   dowolne znaki bez „/”, np. frontend/* (tylko pliki bezpośrednio w frontend/)
+# Wygrywa OSTATNIA pasująca linia (jak w CODEOWNERS): ogólne reguły wyżej, wyjątki niżej.
+# Zmiana tego pliku = prośba do sesji głównej (docs/requests/).
+
+# Domyślnie: sesja główna (kontrakty, docs, instrukcje, infra, skrypty, Docker)
+MAIN **
+
+# A — backend gry i dane
+A backend/**
+A tools/**
+A docs/status/A.md
+
+# B — mapa, GPS, stan gry, klient API
+B frontend/src/api/**
+B frontend/src/state/**
+B frontend/src/gps/**
+B frontend/src/geo/**
+B frontend/src/map/**
+B docs/status/B.md
+
+# C — UI, gildie i ranking (backend), integracja, E2E
+C frontend/*
+C frontend/public/**
+C frontend/src/ui/**
+C frontend/src/texts/**
+C frontend/src/styles/**
+C frontend/src/test/**
+C frontend/src/App.tsx
+C frontend/src/main.tsx
+C backend/src/main/java/**/guild/**
+C backend/src/main/java/**/ranking/**
+C backend/src/test/java/**/guild/**
+C backend/src/test/java/**/ranking/**
+C backend/src/main/resources/db/migration/V1_2*
+C e2e/**
+C docs/status/C.md
+
+# Wspólne (żadna z sesji A/B/C): kontrakty, schemat bazowy, pomocnicze klasy testów współdzielone
+MAIN backend/src/main/java/**/contract/**
+MAIN backend/src/test/java/**/contract/**
+MAIN backend/src/main/resources/db/migration/V1__schema.sql
+MAIN frontend/src/contracts/**
+
+# Prośby między sesjami: każda sesja tworzy pliki z własnym prefiksem
+A docs/requests/A-do-*
+B docs/requests/B-do-*
+C docs/requests/C-do-*

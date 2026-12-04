@@ -10,22 +10,20 @@ prośby między sesjami w `docs/requests/`.
 
 ### Komendy
 
-**Teraz** (szkielet Gradle w katalogu głównym; Spring Boot 4, Java 25, JUnit 5):
-
-| Co | Komenda |
-|---|---|
-| Wszystkie testy | `./gradlew test` |
-| Jedna klasa | `./gradlew test --tests '*CmbtbApplicationTests'` |
-| Jeden test | `./gradlew test --tests '*CmbtbApplicationTests.contextLoads'` |
-
-**Po Etapie 0** (struktura z `docs/PLAN.md`):
+Struktura: `backend/` (Gradle, Spring Boot 4, Java 25, JUnit 5), `frontend/` (Vite + React + TS, Vitest), `contracts/`,
+`e2e/`, `scripts/` (`docs/PLAN.md`, `docs/CONTRACTS.md`).
 
 | Część | Wszystko | Plik / katalog | Jeden test |
 |---|---|---|---|
-| Backend | `cd backend && ./gradlew test` | `./gradlew test --tests '*ZorkiDataTest'` | `./gradlew test --tests '*ZorkiDataTest.metodaTestu'` |
+| Backend | `cd backend && ./gradlew test` | `./gradlew test --tests '*ContractExamplesTest'` | `./gradlew test --tests '*ApiErrorTest.missingTokenGives401Unauthorized'` |
 | Frontend (Vitest) | `cd frontend && npx vitest run` | `npx vitest run src/geo` lub `npx vitest run src/geo/index.test.ts` | `npx vitest run src/geo -t "nazwa testu"` |
+| Frontend (build + typy) | `cd frontend && npm run build` | — | — |
 | E2E (Playwright) | `cd e2e && npx playwright test` | `npx playwright test game.spec.ts` | `npx playwright test -g "nazwa testu"` |
+| Hook właścicieli | `./scripts/test-owner-hook.sh` → `OWNER HOOK OK` | — | — |
 | Całość (Docker) | `./scripts/verify.sh` → `VERIFY OK` | — | — |
+
+Baza deweloperska: `docker compose -f docker-compose.dev.yml up -d` (bazy `rz_main`, `rz_a`, `rz_c`; porty sesji: `docs/CONTRACTS.md` §7).
+Gdy użytkownik nie ma aktywnej grupy `docker`: `./gradlew --stop`, potem `sg docker -c "./gradlew test"` (tak samo `verify.sh`).
 
 `./scripts/verify.sh` buduje i uruchamia kontener (zmienia środowisko): agent uruchamia go tylko za zgodą człowieka.
 
@@ -36,7 +34,8 @@ Przykłady z planu: `./gradlew test --tests '*HexTest'`, `npx vitest run src/map
   (`java.time.Clock`, `vi.useFakeTimers`, `page.clock`), nigdy `sleep` ani prawdziwego czasu.
 
 ### Gdzie leżą testy (tylko te ścieżki wolno edytować przy testowaniu)
-- Backend: `src/test/**` (po Etapie 0: `backend/src/test/**`), w tym `src/test/resources/**` (fixtures).
+- Backend: `backend/src/test/**`, w tym `backend/src/test/resources/**` (fixtures). Wspólne narzędzia testów:
+  `backend/src/test/java/hackathon/ksse/cmbtb/support/` (`@IntegrationTest`, `MutableClock`).
 - Frontend: `frontend/src/**/*.test.ts` i `*.test.tsx` obok testowanego kodu, `frontend/src/test/**` (setup),
   `frontend/src/**/__mocks__/**`, `frontend/src/**/__fixtures__/**`.
 - E2E: `e2e/**/*.spec.ts`, `e2e/fixtures/**`.

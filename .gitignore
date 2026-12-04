@@ -41,3 +41,10 @@ CLAUDE.md
 
 ### Local agent progress ###
 /LOCAL_PROGRESS.md
+
+### Rozświetl Żory ###
+node_modules/
+# build frontu wkładany przez Dockerfile
+backend/src/main/resources/static/
+e2e/test-results/
+e2e/playwright-report/

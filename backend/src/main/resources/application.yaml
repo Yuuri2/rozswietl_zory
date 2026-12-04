@@ -1,0 +1,55 @@
+spring:
+  application:
+    name: cmbtb
+  # Dev: baza z docker-compose.dev.yml (sesja główna rz_main, A rz_a, C rz_c).
+  # Azure nadpisuje zmiennymi SPRING_DATASOURCE_URL / _USERNAME / _PASSWORD (docs/AZURE.md, krok 6).
+  datasource:
+    url: jdbc:postgresql://localhost:5432/rz_main
+    username: rz
+    password: rz
+  flyway:
+    # Migracje: A → V1_1NN__opis.sql, C → V1_2NN__opis.sql (docs/CONTRACTS.md).
+    out-of-order: true
+
+server:
+  port: ${PORT:8080}
+
+# Wszystkie liczby gry (SPEC R26). Testy używają tych wartości domyślnych.
+game:
+  reveal-hours: 12            # R3: heks odkryty 12 h od ostatniej wizyty; wizyty starsze są kasowane (R24)
+  discovery-points: 10        # R6
+  presence-minutes: 2         # słownik: obecność = przyjęta wizyta nie starsza niż 2 min
+  visit:
+    max-accuracy: 50          # R4: odczyt z accuracy > 50 m jest odrzucany
+  player:
+    nick-min: 3               # R20
+    nick-max: 16
+  events:
+    count: 5                  # R7: 5 eventów co pełną godzinę
+    multipliers: [2, 3, 5]
+    duration-minutes: 60
+    bonus-factor: 20          # R7: bonus 20 × mnożnik za pierwszą wizytę w heksie eventu
+  zorek:
+    points: 50                # R8
+    cooldown-hours: 4
+  hex:
+    max-per-player: 5         # R10
+    base-income: 5            # R11: pkt/h
+    decay-per-day: 0.05       # R11: przelicznik max(0, 1 − 0,05 × pełne dni)
+    max-level: 5              # R12
+    upgrade-cost-factor: 50   # R12: poziom n kosztuje 50·n²
+    income-level-factor: 0.5  # R12: przychód poziomu n = 5 × (1 + 0,5n)
+    base-defense: 50          # R12: obrona = 50 + 100n
+    defense-per-level: 100
+    shield-minutes: 30        # R13
+    damage-minutes: 60        # R13
+  guild:
+    name-min: 3               # R15
+    name-max: 24
+    max-members: 30
+    code-length: 6
+    colors: ['#e4572e', '#29335c', '#f3a712', '#669bbc', '#a8c686', '#8e44ad',
+             '#17bebb', '#d81159', '#7d5a50', '#2a9d8f', '#ff7f11', '#4361ee']
+  ranking:
+    top-players: 20           # R18
+    top-guilds: 10

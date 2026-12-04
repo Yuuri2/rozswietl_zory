@@ -1,0 +1,23 @@
+# Baza deweloperska (nie produkcja). Start: docker compose -f docker-compose.dev.yml up -d
+# Bazy: rz_main (sesja główna, port 8080), rz_a (sesja A), rz_c (sesja C); użytkownik/hasło dev: rz/rz.
+# Wybór bazy w sesji: SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/rz_a
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: rz
+      POSTGRES_PASSWORD: rz
+      POSTGRES_DB: rz_main
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./scripts/dev-db-init.sql:/docker-entrypoint-initdb.d/10-dev-dbs.sql:ro
+      - rz-dev-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rz -d rz_main"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  rz-dev-data:
