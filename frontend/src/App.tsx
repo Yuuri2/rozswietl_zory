@@ -1,9 +1,19 @@
+import { actions } from './api'
+import type { Session } from './contracts/game'
+import { GameMap } from './map/GameMap'
+import { useGame } from './state/game'
+import { useSession } from './state/session'
 import { GameShell } from './ui/shell/GameShell'
-import { GameMapStub, actionsStub, useGameStub, useSessionStub } from './ui/stubs'
+import { Onboarding } from './ui/onboarding/Onboarding'
 
-// Do C4: zaślepki B. Integracja = podmiana tych czterech importów na moduły B.
+/** Gra po zalogowaniu. `useGame` (GPS, wizyty, odświeżanie) startuje dopiero przy tokenie (R20, R21). */
+function LiveGame({ session }: { session: Session }) {
+  const game = useGame()
+  return <GameShell session={session} game={game} actions={actions} Map={GameMap} />
+}
+
 export default function App() {
-  const session = useSessionStub()
-  const game = useGameStub()
-  return <GameShell session={session} game={game} actions={actionsStub} Map={GameMapStub} />
+  const session = useSession()
+  if (!session.hasToken) return <Onboarding onRegister={session.register} />
+  return <LiveGame session={session} />
 }

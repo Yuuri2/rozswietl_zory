@@ -21,6 +21,7 @@ function game(over: Partial<GameState> & { me?: Me; present?: boolean } = {}): G
     events: [],
     territory: [],
     currentHex: HEX,
+    position: null,
     gpsStatus: 'granted',
     isPresent: (h) => present && h === HEX,
     refresh: vi.fn().mockResolvedValue(undefined),

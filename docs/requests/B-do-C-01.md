@@ -6,4 +6,4 @@
 .game-map { position: relative; }
 ```
 **Do tego czasu:** komponent mapy B jest gotowy, ale jego rozmiar zależy od istniejącego stylu `.view` / integracji App przez C4.
-**Status:** OTWARTA
+**Status:** ZROBIONA (sesja główna w C4, 2026-12-05)

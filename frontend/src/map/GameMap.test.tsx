@@ -3,7 +3,7 @@ import { afterEach, vi } from 'vitest'
 import { examples } from '../contracts/examples'
 import type { GameState } from '../contracts/game'
 import { api } from '../api'
-import { hexToCenter } from '../geo'
+import { hexToCenter, hexToPolygon } from '../geo'
 import { GameMap } from './GameMap'
 
 vi.mock('../api', () => ({
@@ -12,7 +12,18 @@ vi.mock('../api', () => ({
   },
 }))
 
+const mapMock = vi.hoisted(() => ({
+  setMaxBounds: vi.fn(),
+  setMinZoom: vi.fn(),
+  getBoundsZoom: vi.fn(() => 13),
+  panTo: vi.fn(),
+}))
+
 vi.mock('react-leaflet', () => ({
+  useMap: () => mapMock,
+  Circle: ({ center, radius }: { center: [number, number]; radius: number }) => (
+    <div data-testid="accuracy-circle" data-center={JSON.stringify(center)} data-radius={radius} />
+  ),
   MapContainer: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   TileLayer: ({ attribution }: { attribution: string }) => <div>{attribution}</div>,
   Polygon: ({ positions }: { positions: unknown }) => <div data-testid="polygon" data-positions={JSON.stringify(positions)} />,
@@ -23,7 +34,10 @@ vi.mock('react-leaflet', () => ({
 }))
 
 describe('GameMap', () => {
-  afterEach(() => vi.restoreAllMocks())
+  afterEach(() => {
+    vi.restoreAllMocks()
+    vi.clearAllMocks()
+  })
 
   it('renders two fog polygons from three cells, with an event marker visible over a fogged cell', async () => {
     const [revealedHex, foggedEventHex, otherFoggedHex] = examples.hexes.cells.slice(0, 3)
@@ -41,6 +55,7 @@ describe('GameMap', () => {
       }],
       territory: [],
       currentHex: null,
+      position: null,
       gpsStatus: 'pending',
       isPresent: () => false,
       refresh: async () => {},
@@ -65,6 +80,7 @@ describe('GameMap', () => {
       events: examples.events,
       territory: examples.territory,
       currentHex: null,
+      position: null,
       gpsStatus: 'pending',
       isPresent: () => false,
       refresh: async () => {},
@@ -76,4 +92,62 @@ describe('GameMap', () => {
     await waitFor(() => expect(screen.getAllByTestId('polygon').length).toBeGreaterThan(0))
     expect(screen.getByText('×3')).toBeInTheDocument()
   })
+
+  it('shows the player at the GPS position with an accuracy circle and pans to it once', async () => {
+    vi.mocked(api.getHexes).mockResolvedValue(examples.hexes)
+    const position = { lat: 50.043, lng: 18.705, accuracy: 20, timestamp: 0 }
+    const game: GameState = {
+      me: null, zorki: [], revealed: [], events: [], territory: [],
+      currentHex: null, position, gpsStatus: 'granted',
+      isPresent: () => false, refresh: async () => {},
+    }
+
+    const { rerender } = render(<GameMap game={game} selectedHex={null} onSelectHex={vi.fn()} />)
+
+    expect(screen.getByTestId('accuracy-circle')).toHaveAttribute('data-radius', '20')
+    expect(screen.getByTestId('circle-marker')).toHaveAttribute('data-center', JSON.stringify([50.043, 18.705]))
+    expect(mapMock.panTo).toHaveBeenCalledWith([50.043, 18.705])
+    rerender(<GameMap game={{ ...game, position: { ...position, lat: 50.044 } }} selectedHex={null} onSelectHex={vi.fn()} />)
+    expect(mapMock.panTo).toHaveBeenCalledTimes(1)
+  })
+
+  it('without a GPS reading there is no player marker', () => {
+    vi.mocked(api.getHexes).mockResolvedValue({ resolution: 9, cells: [] })
+    const game: GameState = {
+      me: null, zorki: [], revealed: [], events: [], territory: [],
+      currentHex: null, position: null, gpsStatus: 'pending',
+      isPresent: () => false, refresh: async () => {},
+    }
+    render(<GameMap game={game} selectedHex={null} onSelectHex={vi.fn()} />)
+    expect(screen.queryByTestId('accuracy-circle')).not.toBeInTheDocument()
+  })
+
+  it('limits panning and zooming out to the hex grid once cells load', async () => {
+    vi.mocked(api.getHexes).mockResolvedValue(examples.hexes)
+    const game: GameState = {
+      me: null, zorki: [], revealed: [], events: [], territory: [],
+      currentHex: null, position: null, gpsStatus: 'pending',
+      isPresent: () => false, refresh: async () => {},
+    }
+    render(<GameMap game={game} selectedHex={null} onSelectHex={vi.fn()} />)
+
+    await waitFor(() => expect(mapMock.setMaxBounds).toHaveBeenCalled())
+    const [south, west, north, east] = hexesBoundsOf(examples.hexes.cells)
+    const bounds = mapMock.setMaxBounds.mock.lastCall![0]
+    expect(bounds.getSouth()).toBeLessThan(south)
+    expect(bounds.getNorth()).toBeGreaterThan(north)
+    expect(bounds.getWest()).toBeLessThan(west)
+    expect(bounds.getEast()).toBeGreaterThan(east)
+    expect(mapMock.setMinZoom).toHaveBeenCalledWith(13)
+  })
 })
+
+function hexesBoundsOf(cells: string[]): [number, number, number, number] {
+  const points = cells.flatMap((hex) => hexToPolygon(hex))
+  return [
+    Math.min(...points.map((p) => p[0])),
+    Math.min(...points.map((p) => p[1])),
+    Math.max(...points.map((p) => p[0])),
+    Math.max(...points.map((p) => p[1])),
+  ]
+}

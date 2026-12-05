@@ -14,6 +14,7 @@ const game: GameState = {
   events: [],
   territory: [],
   currentHex: null,
+  position: null,
   gpsStatus: 'granted',
   isPresent: () => false,
   refresh: async () => {},

@@ -44,6 +44,13 @@ export function useGame(): GameState {
     return () => window.clearInterval(timer)
   }, [refresh])
 
+  // Po przyjętej wizycie saldo, mgła i obecność zmieniają się od razu (R6, R9), bez czekania na 30 s.
+  const lastVisit = visits.lastVisit
+  useEffect(() => {
+    if (!lastVisit?.accepted) return
+    void refresh().catch((error: unknown) => console.error('Failed to refresh game state', error))
+  }, [lastVisit, refresh])
+
   return {
     me,
     zorki,
@@ -51,6 +58,7 @@ export function useGame(): GameState {
     events,
     territory,
     currentHex: visits.currentHex,
+    position: gps.reading,
     gpsStatus: gps.status,
     isPresent: (hex) => isPresentAt(hex, visits.acceptedVisit),
     refresh,

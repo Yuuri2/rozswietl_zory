@@ -85,6 +85,10 @@ small, .muted { color: var(--muted); }
 
 .map-stub { display: grid; place-items: center; height: 100%; color: var(--muted); }
 
+/* Mapa B2 (prośba B-do-C-01): pełna wysokość widoku */
+.game-map { position: relative; }
+.game-map, .game-map .leaflet-container { height: 100%; width: 100%; }
+
 /* Panel heksa */
 .hex-panel {
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 1000;

@@ -1,0 +1,92 @@
+# Jak przetestować Rozświetl Żory lokalnie
+
+Stan na 2026-12-05: backend (A1–A4, C3), moduły frontu (B1–B4, C1–C3) i integracja C4 są gotowe.
+`App.tsx` używa prawdziwych modułów B. Pełną grę sprawdza się w przeglądarce (krok 3) albo w kontenerze (krok 4).
+
+## 0. Wymagania
+- Docker działa bez `sudo` (`docker info`). Bez aktywnej grupy `docker` poprzedzaj komendy przez `sg docker -c "…"`.
+- Node 22 (`node -v`), `curl`, `jq`.
+- Port 8080 i 5432 wolne.
+
+## 1. Testy automatyczne (ok. 2 min)
+```bash
+cd backend && ./gradlew test            # oczekiwane: BUILD SUCCESSFUL, 90 testów w 14 klasach
+cd frontend && npx vitest run           # oczekiwane: Test Files 17 passed, Tests 87 passed
+cd frontend && npx tsc -b               # typy bez błędów
+./scripts/test-owner-hook.sh            # oczekiwane: OWNER HOOK OK
+```
+Wyniki backendu per klasa: `backend/build/test-results/test/*.xml`, raport HTML: `backend/build/reports/tests/test/index.html`.
+
+
+## 2. Test funkcjonalny API (pełna pętla gry, ok. 1 min)
+Terminal 1:
+```bash
+docker compose -f docker-compose.dev.yml up -d --wait
+cd backend && ./gradlew bootRun          # czekaj na „Started CmbtbApplication”
+```
+Terminal 2:
+```bash
+./scripts/smoke-api.sh                   # oczekiwane na końcu: SMOKE OK
+```
+Skrypt tworzy 2 graczy o losowych nickach i sprawdza 59 punktów:
+- dane: siatka 630 heksów res 9, 32 Żorki;
+- konto: rejestracja, 409 `NICK_TAKEN`, 400 `INVALID`, 401 bez tokenu;
+- 5 eventów;
+- wizyta +10, ponowna 0, accuracy 51 → 400, heks spoza Żor → 400 `NOT_IN_CITY`;
+- przejęcie, 403 `NOT_PRESENT`, 409 `ZOREK_HEX`, `NOT_FREE`;
+- ulepszenie INCOME (koszt 50, 7,5 pkt/h), `PATH_LOCKED`, `NOT_ENOUGH_POINTS`;
+- odbiór Żorka +50, `COOLDOWN`, kolekcja;
+- atak (porażka, uszkodzenia), `SAME_GUILD`;
+- gildia: założenie, dołączenie kodem, `ALREADY_IN_GUILD`, `ownerNick` tylko dla własnej gildii;
+- ranking, porzucenie heksa, wyjście z gildii.
+
+Pojedyncze ręczne zapytania:
+```bash
+TOKEN=$(curl -s -X POST localhost:8080/api/players -H 'Content-Type: application/json' -d '{"nick":"tester1"}' | jq -r .token)
+curl -s localhost:8080/api/me -H "X-Player-Token: $TOKEN" | jq
+HEX=$(curl -s localhost:8080/api/hexes | jq -r '.cells[100]')
+curl -s -X POST localhost:8080/api/visits -H "X-Player-Token: $TOKEN" -H 'Content-Type: application/json' \
+  -d "{\"hex\":\"$HEX\",\"accuracy\":20}" | jq
+curl -s -X POST localhost:8080/api/hexes/$HEX/claim -H "X-Player-Token: $TOKEN" | jq
+```
+Zmiana nicku przy ponownym uruchomieniu: nick musi być wolny (3–16 znaków).
+
+Sprzątanie: `Ctrl+C` w terminalu 1, potem `docker compose -f docker-compose.dev.yml down`.
+Dane dev zostają w wolumenie `rz-dev-data`. Usunięcie: `down -v` (kasuje bazę dev).
+
+## 3. Pełna pętla w przeglądarce
+1. Uruchom backend jak w kroku 2 i w trzecim terminalu `cd frontend && npm run dev` (proxy `/api` → 8080).
+2. Otwórz http://localhost:5173 w Chrome i włącz DevTools.
+3. W DevTools otwórz Sensors i ustaw Location: lat `50.0430`, lng `18.7050` (wolny heks w centrum).
+4. Wpisz nick i zezwól na lokalizację.
+5. Sprawdź: mgła znika nad heksem, saldo +10 (do 30 s), panel heksa ma „Przejmij”.
+6. Przejmij heks.
+7. Ustaw lat `50.0466`, lng `18.6995` (heks Żorka nr 3) i kliknij „Odbierz”: +50 i karta w Kolekcji.
+8. Wróć do heksa z kroku 3 i ulepsz go (koszt 50).
+9. Druga karta w trybie incognito: drugi gracz, inna gildia, atak na heks pierwszego.
+
+### Firefox: udawana pozycja GPS (Firefox nie ma panelu Sensors)
+Najlepiej w osobnym profilu (`firefox -P`), bo ustawienia działają dla wszystkich stron.
+1. Wpisz w pasku adresu `about:config` i zaakceptuj ostrzeżenie.
+2. Ustaw `geo.provider.testing` na `true`, a na Linuksie dodatkowo `geo.provider.use_geoclue` na `false`.
+3. Ustaw `geo.provider.network.url` (typ String) na:
+   `data:application/json,{"location":{"lat":50.0430,"lng":18.7050},"accuracy":20}`
+4. Otwórz http://localhost:5173 i zezwól na lokalizację.
+5. Zmiana pozycji: zmień `lat`/`lng` w `geo.provider.network.url` i odśwież stronę (F5).
+   Heks Żorka nr 3: `"lat":50.0466,"lng":18.6995`. `accuracy` > 50 → wizyta odrzucona (R4).
+6. Po testach przywróć te 3 ustawienia przyciskiem „Resetuj” (strzałka) w `about:config`.
+
+Lista testów manualnych na telefonie: `docs/SPEC.md`, „Testy manualne”.
+
+## 4. Obraz produkcyjny (jak na Azure)
+```bash
+./scripts/verify.sh                      # testy → docker build → kontener na 18080 → curl; oczekiwane: VERIFY OK
+```
+Ręcznie po zbudowaniu obrazu (baza dev musi działać):
+```bash
+docker run --rm -p 18080:8080 --add-host=host.docker.internal:host-gateway \
+  -e SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:5432/rz_main \
+  -e SPRING_DATASOURCE_USERNAME=rz -e SPRING_DATASOURCE_PASSWORD=rz rozswietl-zory:verify
+./scripts/smoke-api.sh http://localhost:18080   # API w kontenerze
+```
+Front z kontenera: http://localhost:18080. Geolokalizacja w Chrome działa na `localhost` bez HTTPS.

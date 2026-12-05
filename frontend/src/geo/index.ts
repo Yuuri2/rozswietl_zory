@@ -27,6 +27,24 @@ export function hexToPolygon(hex: HexId): LatLngTuple[] {
   return cellToBoundary(hex).map(([lat, lng]) => [lat, lng])
 }
 
+/** Prostokąt [[płd, zach], [płn, wsch]] obejmujący wszystkie heksy (granice mapy). null dla pustej siatki. */
+export function hexesBounds(cells: HexId[]): [LatLngTuple, LatLngTuple] | null {
+  if (cells.length === 0) return null
+  let south = 90
+  let west = 180
+  let north = -90
+  let east = -180
+  for (const hex of cells) {
+    for (const [lat, lng] of hexToPolygon(hex)) {
+      south = Math.min(south, lat)
+      north = Math.max(north, lat)
+      west = Math.min(west, lng)
+      east = Math.max(east, lng)
+    }
+  }
+  return [[south, west], [north, east]]
+}
+
 export function hexToCenter(hex: HexId): LatLngTuple {
   const [lat, lng] = cellToLatLng(hex)
   return [lat, lng]

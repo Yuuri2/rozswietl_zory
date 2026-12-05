@@ -4,6 +4,8 @@ import { api } from '../api'
 import type { GameMapProps } from '../contracts/game'
 import type { HexId } from '../contracts/types'
 import { getFogHexes, hexToCenter, hexToPolygon } from '../geo'
+import { MapBounds } from './MapBounds'
+import { PlayerMarker } from './PlayerMarker'
 import { TerritoryLayer } from './TerritoryLayer'
 
 export function GameMap({ game, selectedHex, onSelectHex }: GameMapProps) {
@@ -28,7 +30,8 @@ export function GameMap({ game, selectedHex, onSelectHex }: GameMapProps) {
 
   return (
     <div className="game-map" aria-label="Mapa Żor">
-      <MapContainer center={[50.044, 18.692]} zoom={14} minZoom={12} scrollWheelZoom>
+      <MapContainer center={[50.044, 18.692]} zoom={14} minZoom={12} maxBoundsViscosity={1} scrollWheelZoom>
+        <MapBounds cells={cells} />
         <TileLayer
           attribution="© OpenStreetMap contributors"
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -72,6 +75,8 @@ export function GameMap({ game, selectedHex, onSelectHex }: GameMapProps) {
             <Tooltip>×{eventByHex.get(event.hex)?.multiplier}</Tooltip>
           </CircleMarker>
         ))}
+
+        <PlayerMarker position={game.position} />
 
         {selectedHex !== null && (
           <Polygon

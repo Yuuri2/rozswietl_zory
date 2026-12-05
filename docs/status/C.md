@@ -53,16 +53,27 @@ $ npx tsc -b && npx vite build --outDir <scratchpad>
 ✓ built
 ```
 
+### C4. Integracja — wykonała sesja główna (2026-12-05)
+- `App.tsx`: zaślepki podmienione na `useSession` (B1), `useGame` (B4), `GameMap` (B2), `actions` (B1).
+  `useGame` (GPS, wizyty, odświeżanie) montuje się dopiero przy tokenie, więc ekran nicku nie pyta o lokalizację (R20, R21).
+- `styles/app.css`: wysokość mapy (prośba `B-do-C-01`).
+- `state/game.ts` (B): odświeżenie `me`/`revealed`/`territory` zaraz po przyjętej wizycie (R6, R9), zamiast po ≤ 30 s.
+- Testy: `App.test.tsx` (3: bez tokenu GPS nie startuje, z tokenem HUD + mapa B, rejestracja → gra),
+  `state/game.test.ts` (+1: odświeżenie po przyjętej wizycie, brak po odrzuconej).
+- Wynik: `npx vitest run` → 18 plików, 91 testów; `npx tsc -b` OK; `./scripts/verify.sh` → patrz niżej.
+- Commit: `[C4] integracja App z modułami B, odświeżanie po wizycie`
+- Poprawki po teście ręcznym (sesja główna): znacznik gracza z kręgiem dokładności (`map/PlayerMarker.tsx`,
+  pole `position` w kontrakcie `GameState`), mapa ograniczona do siatki heksów (`map/MapBounds.tsx`, `geo.hexesBounds`).
+  Wynik: `npx vitest run` → 18 plików, 95 testów.
+- Zostaje: ręczna pętla w Chrome (DevTools → Sensors), `docs/TESTOWANIE.md` krok 3. Stretch: E2E Playwright.
+
 ## Bieżący etap
-C4 (integracja) — czeka na S1 (B1–B3, A2 scalone).
+C4 — kod zrobiony, czeka na ręczną pętlę w przeglądarce (człowiek).
 
 ## Blokady
-- C4: brak modułów B (`state/session.ts`, `state/game.ts`, `map/GameMap.tsx`, `api/index.ts`).
+brak
 
 ## Uwagi
-- `frontend/dist/` należy do `root` (build w Dockerze z montowaniem?) → `npm run build` lokalnie kończy się
-  `EACCES … unlink frontend/dist/assets/…`. Kod się buduje (sprawdzone z `--outDir` poza repo). Naprawa (człowiek):
-  `sudo chown -R $USER frontend/dist` albo usunąć `frontend/dist`.
 - Docker w sesjach: grupa `docker` nieaktywna; testy backendu przez `sg docker -c "./gradlew test …"`.
 
 ## Wysłane prośby

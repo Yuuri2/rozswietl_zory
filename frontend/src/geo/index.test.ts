@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { examples } from '../contracts/examples'
-import { getFogHexes, isHexRevealed } from '.'
+import { getFogHexes, hexesBounds, hexToPolygon, isHexRevealed } from '.'
 
 describe('fog geo', () => {
   const now = new Date('2026-12-05T12:00:00Z')
@@ -36,5 +36,18 @@ describe('fog geo', () => {
     expect(getFogHexes([examples.hexes.cells[0]], entry, visitedAt + 12 * 60 * 60 * 1000)).toEqual([
       examples.hexes.cells[0],
     ])
+  })
+
+  it('bounds cover every vertex of every hex, and an empty grid has none', () => {
+    const cells = examples.hexes.cells
+    const [[south, west], [north, east]] = hexesBounds(cells)!
+    for (const [lat, lng] of cells.flatMap(hexToPolygon)) {
+      expect(lat).toBeGreaterThanOrEqual(south)
+      expect(lat).toBeLessThanOrEqual(north)
+      expect(lng).toBeGreaterThanOrEqual(west)
+      expect(lng).toBeLessThanOrEqual(east)
+    }
+    expect(south).toBeLessThan(north)
+    expect(hexesBounds([])).toBeNull()
   })
 })

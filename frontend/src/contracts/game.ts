@@ -5,6 +5,7 @@ import type {
   CollectResult,
   GameEvent,
   GpsStatus,
+  PositionReading,
   Guild,
   HexId,
   HexPath,
@@ -26,6 +27,8 @@ export interface GameState {
   territory: TerritoryHex[]
   /** Heks pod graczem z ostatniego dobrego odczytu GPS. */
   currentHex: HexId | null
+  /** Ostatni odczyt GPS (znacznik gracza na mapie). Zostaje w przeglądarce, nie trafia do API (R24). */
+  position: PositionReading | null
   gpsStatus: GpsStatus
   /** Ostatnia przyjęta wizyta w `hex` nie starsza niż 2 min (R9 słownika: obecność). */
   isPresent(hex: HexId): boolean

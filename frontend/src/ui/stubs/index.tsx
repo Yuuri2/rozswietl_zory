@@ -35,6 +35,7 @@ export function useGameStub(): GameState {
       events: [],
       territory: [],
       currentHex: null,
+      position: null,
       gpsStatus: 'pending',
       isPresent: () => false,
       refresh: async () => {},
