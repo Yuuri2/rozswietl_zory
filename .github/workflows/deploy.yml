@@ -54,7 +54,14 @@ jobs:
         run: |
           install -m 700 -d ~/.ssh
           # tr -d '\r': klucz wklejony z Windowsa/przeglądarki bywa z CRLF, a OpenSSH go wtedy odrzuca.
-          printf '%s\n' "$VM_SSH_KEY" | tr -d '\r' > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          # Sekret: cały plik klucza albo jedna linia base64 (base64 -w0 ~/.ssh/rozswietl_deploy), odporna na wklejanie.
+          umask 077
+          if printf '%s' "$VM_SSH_KEY" | grep -q 'BEGIN OPENSSH PRIVATE KEY'; then
+            printf '%s\n' "$VM_SSH_KEY" | tr -d '\r' > ~/.ssh/deploy
+          else
+            printf '%s' "$VM_SSH_KEY" | tr -d ' \r\n' | base64 -d > ~/.ssh/deploy 2>/dev/null || true
+          fi
+          chmod 600 ~/.ssh/deploy
           printf '%s\n' "$VM_KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
           # Sprawdzenie bez wypisywania klucza: pusty sekret, brak linii BEGIN/END albo wklejony .pub.
           if [ -z "$VM_SSH_KEY" ]; then
