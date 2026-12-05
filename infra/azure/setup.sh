@@ -24,15 +24,16 @@ done
 step "1. Grupa zasobów $RG ($LOC)"
 if exists az group show -n "$RG"; then echo "jest"; else az group create -n "$RG" -l "$LOC" -o none; fi
 
-step "2. PostgreSQL $PG (pierwsze utworzenie trwa 5–10 min)"
+step "2. PostgreSQL $PG ($PG_SKU, $LOC; pierwsze utworzenie trwa 5–10 min)"
 if exists az postgres flexible-server show -g "$RG" -n "$PG"; then
   echo "jest"
 else
   az postgres flexible-server create -g "$RG" -n "$PG" -l "$LOC" \
-    --tier Burstable --sku-name Standard_B1ms --storage-size 32 --version 16 \
+    --tier Burstable --sku-name "$PG_SKU" --storage-size 32 --version 16 \
     --zonal-resiliency Disabled --geo-redundant-backup Disabled --backup-retention 7 \
     --admin-user "$PG_USER" --admin-password "$PG_PASSWORD" \
-    --public-access 0.0.0.0 --yes -o none
+    --public-access 0.0.0.0 --yes -o none \
+    || die "baza nie powstała. SkuNotAvailable: inny rozmiar (PG_SKU=...); 'name is already used': inna nazwa (PG=psql-rz-$SUFFIX-2)"
 fi
 if exists az postgres flexible-server db show -g "$RG" -s "$PG" -d "$PG_DB"; then
   echo "baza $PG_DB jest"

@@ -29,11 +29,7 @@ fi
 image_ref="$ACR.azurecr.io/$IMAGE:$tag"
 
 step "Kontrola sekretów w kontekście budowy (hasło bazy nie może trafić do obrazu ani repo)"
-# Szuka dosłownego hasła z ~/.rozswietl-pg w plikach śledzonych i w katalogach wysyłanych do ACR. Hasła nie wypisuje.
-if git grep -qF -- "$PG_PASSWORD" || grep -rqF --exclude-dir=node_modules --exclude-dir=build --exclude-dir=dist \
-    -- "$PG_PASSWORD" frontend backend contracts Dockerfile 2>/dev/null; then
-  die "hasło bazy znalezione w plikach repo. Usuń je, zanim cokolwiek wyślesz"
-fi
+assert_no_secrets "$root"
 echo "OK"
 
 step "Budowanie obrazu $IMAGE:$tag w ACR (testy frontu + build, ok. 5–8 min)"

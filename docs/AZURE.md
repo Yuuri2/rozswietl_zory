@@ -12,7 +12,7 @@ Wynik: aplikacja pod `https://<fqdn>` (HTTPS od Azure Container Apps) z bazą Po
 | Środowisko aplikacji | `cae-rozswietl-zory` | Log Analytics tworzy się automatycznie |
 | Aplikacja | `ca-rozswietl-zory` | ingress external, port 8080, 1 replika (min = max = 1) |
 
-Region `polandcentral`. Gdy któryś zasób zwróci „location not available”, cały zestaw tworzymy w `germanywestcentral`.
+Region `switzerlandnorth`: Azure for Students blokuje `polandcentral`; PostgreSQL Flexible jest zablokowany w `germanywestcentral`, `norwayeast`, `spaincentral`, a w `francecentral` B1ms zwrócił `SkuNotAvailable` (`infra/azure/check.sh`). Grupa zasobów została w `polandcentral`, to nie przeszkadza.
 **Jedna replika** to świadomy wybór: brak zimnego startu na demo i brak problemów z zadaniami `@Scheduled`.
 
 ## Harmonogram na jutro
@@ -24,17 +24,42 @@ Region `polandcentral`. Gdy któryś zasób zwróci „location not available”
 | S1, S2 | 8: redeploy po każdym scaleniu | ~5 min |
 | S3 | 9–10: zamrożenie wersji, kod QR, próba na telefonie | ~15 min |
 
-## Szybka ścieżka: skrypty `infra/azure/` (zalecane)
+## Wariant VM (wybrany 2026-12-05): skrypty `infra/vm/`
+Powód: na subskrypcji Azure for Students PostgreSQL Flexible B1ms (darmowa pula) jest zablokowany (`SkuNotAvailable`),
+a większe rozmiary bazy kosztują ok. 1,4 $/dobę. VM `Standard_B2ats_v2` z Dockerem kosztuje ok. 0,3–0,5 $/dobę
+(0 $ za CPU, jeśli obejmuje ją darmowa pula VM) i działa cały czas, bez zimnego startu.
+
+| Element | Ustawienie |
+|---|---|
+| VM | `vm-rozswietl`, `Standard_B2ats_v2` (2 vCPU, 1 GiB RAM + 2 GiB swap), Ubuntu 24.04, `francecentral` (`VM_LOC`) |
+| Dysk | StandardSSD 32 GB (ok. 0,08 $/dobę) |
+| Adres | `https://rozswietl-<SUFFIX>.<VM_LOC>.cloudapp.azure.com`, certyfikat Let's Encrypt (Caddy) |
+| Kontenery | `infra/vm/docker-compose.yml`: `db` (postgres:16), `app` (obraz gry), `caddy` (80/443) |
+| Porty | 22 (SSH tylko kluczem), 80, 443; baza niedostępna z zewnątrz |
+| Sekrety | klucz SSH `~/.ssh/rozswietl_vm`, hasło bazy `~/.rozswietl-pg`; na VM `/opt/rozswietl/.env` (chmod 600) |
+
+```bash
+./infra/vm/create-vm.sh        # VM + DNS + porty + Docker (cloud-init), ok. 5–8 min
+./infra/vm/deploy.sh           # build lokalnie z HEAD → obraz przez SSH → compose up → „DEPLOY OK”
+./infra/vm/vm.sh qr            # kod QR z adresem
+./infra/vm/vm.sh status|logs|backup|rollback <TAG>|ssh|stop|start
+```
+- Pamięć sprawdzona lokalnie na tym samym `docker-compose.yml`: app ok. 220 MB, db ok. 50 MB, caddy ok. 20 MB.
+- Kopia bazy przed usunięciem czegokolwiek: `./infra/vm/vm.sh backup` → `~/rozswietl-backup-<data>.sql.gz`.
+- Usunięcie wszystkiego po hackathonie (nieodwracalne): `az group delete -n rg-rozswietl-zory --yes --no-wait`.
+
+## Wariant Container Apps (alternatywa): skrypty `infra/azure/`
 Skrypty wykonują kroki niżej. Uruchamia je człowiek po `az login` z katalogu głównego repo:
 ```bash
 az login && az account set --subscription "<nazwa-lub-id>"
 export SUFFIX=4821                 # tylko za pierwszym razem; zapisuje się w ~/.rozswietl-azure
+./infra/azure/check.sh             # tylko odczyt: co i gdzie da się postawić (regiony, rozmiary)
 ./infra/azure/setup.sh             # kroki 0–6, idempotentnie (ponowne uruchomienie pomija istniejące zasoby), ~20 min
 ./infra/azure/deploy.sh            # kroki 7–8: az acr build z HEAD, update, czeka na 200 → „DEPLOY OK”
 ./infra/azure/qr.sh                # krok 9: kod QR z adresem (wymaga qrencode)
 ```
 - Hasło bazy: `~/.rozswietl-pg` (generowane raz, `chmod 600`, poza repo, skrypty go nie wypisują).
-- Region: domyślnie `polandcentral`; inny: `LOC=germanywestcentral ./infra/azure/setup.sh`.
+- Region: domyślnie `switzerlandnorth` (Azure for Students dopuszcza tylko: `spaincentral`, `francecentral`, `norwayeast`, `switzerlandnorth`, `germanywestcentral`); inny: `LOC=francecentral ./infra/azure/setup.sh`; PostgreSQL zablokowany w `germanywestcentral` i `norwayeast`.
 - `deploy.sh` odmawia przy niezacommitowanych zmianach (`--allow-dirty` wymusza; tag z sufiksem `-dirty`).
 - Przy błędzie `deploy.sh` wypisuje ostatnie 60 linii logów aplikacji.
 - Wynik zapisz w `docs/status/AZURE.md` (bez sekretów).

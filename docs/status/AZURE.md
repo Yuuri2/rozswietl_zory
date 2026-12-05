@@ -4,9 +4,10 @@ Bez sekretów: żadnych haseł, connection stringów ani tokenów.
 
 | Pole | Wartość |
 |---|---|
-| Adres aplikacji | `https://<fqdn>` (uzupełnij po `./infra/azure/setup.sh`) |
-| Region | `polandcentral` |
-| Wdrożony TAG | — (z `./infra/azure/deploy.sh`) |
+| Wariant | VM + Docker (`infra/vm/`), bo PostgreSQL B1ms jest zablokowany dla subskrypcji |
+| Adres aplikacji | `https://rozswietl-2137.francecentral.cloudapp.azure.com` (po `./infra/vm/create-vm.sh`) |
+| Region | VM: `francecentral` (grupa zasobów: `polandcentral`) |
+| Wdrożony TAG | — (z `./infra/vm/deploy.sh`) |
 | Data wdrożenia | — |
 | `curl /api/hexes` | — (oczekiwane `200`) |
 | Tag demo | — (`git tag demo-rc` po teście na telefonie) |
