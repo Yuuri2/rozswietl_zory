@@ -18,6 +18,7 @@ import {
   type VisitResult,
   type Zorek,
 } from '../contracts/types'
+import { ZOREK_COLLECTED_EVENT, type ZorekCollectedDetail } from './events'
 
 export const PLAYER_TOKEN_KEY = 'playerToken'
 export const SESSION_EXPIRED_EVENT = 'player-session-expired'
@@ -149,8 +150,12 @@ export const actions: GameActions = {
     }),
   abandon: (hex: HexId) =>
     request<void>(`/api/hexes/${encodeURIComponent(hex)}`, { method: 'DELETE' }),
-  collect: (zorekId: string) =>
-    request<CollectResult>(`/api/zorki/${encodeURIComponent(zorekId)}/collect`, { method: 'POST' }),
+  collect: async (zorekId: string) => {
+    const result = await request<CollectResult>(`/api/zorki/${encodeURIComponent(zorekId)}/collect`, { method: 'POST' })
+    const detail: ZorekCollectedDetail = { zorekId, points: result.points, firstTime: result.firstTime }
+    window.dispatchEvent(new CustomEvent(ZOREK_COLLECTED_EVENT, { detail }))
+    return result
+  },
   myGuild: async () => {
     if (isMockMode()) return examples.guild
     try {

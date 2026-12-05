@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { examples } from '../contracts/examples'
 import { actions, adminApi, api, getPlayerToken, PLAYER_TOKEN_KEY, registerPlayer } from '.'
+import { ZOREK_COLLECTED_EVENT } from './events'
 
 describe('API client', () => {
   beforeEach(() => {
@@ -21,6 +22,27 @@ describe('API client', () => {
 
     expect(fetchMock).toHaveBeenCalledOnce()
     expect(fetchMock.mock.calls[0][1].headers.get('X-Player-Token')).toBe('secret-token')
+  })
+
+  it('announces a successful Żorek collection with its points, and not a failed one', async () => {
+    const listener = vi.fn()
+    window.addEventListener(ZOREK_COLLECTED_EVENT, listener)
+    vi.stubGlobal('fetch', vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify(examples.collect), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ error: 'COOLDOWN', message: 'Odnowienie' }), {
+        status: 409,
+        headers: { 'Content-Type': 'application/json' },
+      })))
+
+    expect(await actions.collect('1')).toEqual(examples.collect)
+    await expect(actions.collect('1')).rejects.toMatchObject({ code: 'COOLDOWN', status: 409 })
+    window.removeEventListener(ZOREK_COLLECTED_EVENT, listener)
+
+    expect(listener).toHaveBeenCalledOnce()
+    expect((listener.mock.calls[0][0] as CustomEvent).detail).toEqual({ zorekId: '1', points: 50, firstTime: true })
   })
 
   it('throws ApiError for a conflict response', async () => {

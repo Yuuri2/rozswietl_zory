@@ -245,3 +245,131 @@ small, .muted { color: var(--muted); }
   from { stroke: #ff7a1a; fill: #ff7a1a; fill-opacity: 0.5; stroke-opacity: 1; }
   to   { stroke: #ff7a1a; fill: #ff7a1a; fill-opacity: 0; stroke-opacity: 0; }
 }
+
+/* Żorek: płomyczek na mapie. ready = migocze, cooldown = przygaszony, owned = znaczek ✓ */
+.zorek-icon { background: none; border: 0; }
+.zorek-icon .zorek-flame {
+  display: block; overflow: visible;
+  transform-origin: 50% 95%;
+  filter: drop-shadow(0 0 4px #ff7a1acc) drop-shadow(0 1px 1px #0008);
+}
+.zorek-flame-outer { fill: #ff7a1a; stroke: #c1440e; stroke-width: 1; }
+.zorek-flame-mid { fill: #ffb020; }
+.zorek-flame-core { fill: #fff3b0; }
+.zorek-icon--ready .zorek-flame { animation: zorek-flicker 2.4s ease-in-out infinite; }
+.zorek-icon--cooldown .zorek-flame { filter: grayscale(0.75) brightness(0.8) drop-shadow(0 1px 1px #0008); opacity: 0.75; }
+.zorek-badge {
+  position: absolute; top: -2px; right: -4px;
+  display: grid; place-items: center;
+  width: 16px; height: 16px; border-radius: 50%;
+  background: #3ecf8e; color: #0b2a1c; border: 2px solid #11142b;
+  font: 700 10px/1 system-ui, sans-serif;
+}
+@keyframes zorek-flicker {
+  0%, 100% { transform: scale(1, 1) rotate(0deg); }
+  20%      { transform: scale(0.97, 1.04) rotate(-2deg); }
+  45%      { transform: scale(1.02, 0.97) rotate(1.5deg); }
+  70%      { transform: scale(0.98, 1.03) rotate(-1deg); }
+}
+
+/* Odbiór Żorka: błysk płomyczka, pierścień światła, iskry i unoszące się „+N pkt” */
+.collect-burst { pointer-events: none; }
+.collect-burst > span { position: absolute; pointer-events: none; }
+.collect-flare {
+  left: -18px; top: -42px; width: 36px; height: 44px;
+  transform-origin: 50% 95%;
+  filter: drop-shadow(0 0 10px #ffd166) drop-shadow(0 0 18px #ff7a1a);
+  animation: collect-flare 0.9s ease-out forwards;
+}
+.collect-flare .zorek-flame { display: block; overflow: visible; }
+.collect-ring {
+  left: -40px; top: -60px; width: 80px; height: 80px; border-radius: 50%;
+  border: 3px solid #ffd166;
+  box-shadow: 0 0 16px 4px #ffb020aa, inset 0 0 12px #fff3b0aa;
+  opacity: 0;
+  animation: collect-ring 1s ease-out forwards;
+}
+.collect-spark {
+  left: -4px; top: -24px; width: 8px; height: 8px; border-radius: 50%;
+  background: radial-gradient(circle, #fffbe6 0%, #ffd166 45%, #ffb020 75%, transparent 100%);
+  box-shadow: 0 0 8px 2px #ffd166cc;
+  opacity: 0;
+  animation: collect-spark 1.1s ease-out forwards;
+  animation-delay: calc(var(--i) * 25ms);
+}
+.collect-points, .collect-first {
+  left: 0; top: -92px;
+  transform: translate(-50%, 0);
+  white-space: nowrap;
+  font: 800 20px/1 system-ui, sans-serif;
+  color: #ffd166;
+  text-shadow: 0 0 6px #ff7a1a, 0 2px 0 #11142b, 0 0 2px #11142b;
+  opacity: 0;
+  animation: collect-float 1.8s ease-out forwards;
+}
+.collect-first {
+  top: -70px; font-size: 13px; color: #fff3b0;
+  animation-delay: 0.15s;
+}
+@keyframes collect-flare {
+  0%   { transform: scale(1); opacity: 1; }
+  35%  { transform: scale(1.7, 1.9); opacity: 1; }
+  100% { transform: scale(1); opacity: 0; }
+}
+@keyframes collect-ring {
+  0%   { transform: scale(0.2); opacity: 1; }
+  100% { transform: scale(1.4); opacity: 0; }
+}
+@keyframes collect-spark {
+  0%   { transform: translate(0, 0) scale(1); opacity: 0; }
+  12%  { opacity: 1; }
+  100% { transform: translate(var(--dx), calc(var(--dy) - 18px)) scale(0.3); opacity: 0; }
+}
+@keyframes collect-float {
+  0%   { transform: translate(-50%, 10px) scale(0.6); opacity: 0; }
+  15%  { transform: translate(-50%, 0) scale(1.15); opacity: 1; }
+  30%  { transform: translate(-50%, -4px) scale(1); }
+  75%  { opacity: 1; }
+  100% { transform: translate(-50%, -36px) scale(1); opacity: 0; }
+}
+
+/* Odkrywanie heksa: mgła kurczy się do środka, a światło rozchodzi się od środka do granic heksa */
+.fog-lift, .hex-reveal-glow {
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.fog-lift { animation: fog-lift 0.9s cubic-bezier(0.5, 0, 0.75, 0) both; }
+.hex-reveal-glow {
+  filter: drop-shadow(0 0 6px #ffd166);
+  animation: reveal-glow 1.4s ease-out both;
+}
+.reveal-delay-1 { animation-delay: 120ms; }
+.reveal-delay-2 { animation-delay: 240ms; }
+.reveal-delay-3 { animation-delay: 360ms; }
+@keyframes fog-lift {
+  0%   { transform: scale(1); opacity: 1; }
+  100% { transform: scale(0); opacity: 0; }
+}
+@keyframes reveal-glow {
+  0%   { transform: scale(0); opacity: 1; fill-opacity: 0.7; }
+  45%  { transform: scale(1); opacity: 1; fill-opacity: 0.45; }
+  100% { transform: scale(1); opacity: 0; fill-opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zorek-icon--ready .zorek-flame { animation: none; }
+  .collect-ring, .collect-spark, .collect-flare { display: none; }
+  .collect-points, .collect-first { animation: collect-fade 1.8s ease-out forwards; }
+  .fog-lift { animation: reveal-fade 0.6s ease-out both; }
+  .hex-reveal-glow { display: none; }
+  .reveal-delay-1, .reveal-delay-2, .reveal-delay-3 { animation-delay: 0s; }
+}
+@keyframes collect-fade {
+  0%, 70% { transform: translate(-50%, 0); opacity: 1; }
+  100%    { transform: translate(-50%, 0); opacity: 0; }
+}
+@keyframes reveal-fade {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}

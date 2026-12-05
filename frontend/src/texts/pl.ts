@@ -109,6 +109,7 @@ const pl = {
     collect: 'Odbierz',
     collectAvailableIn: (left: string) => `Dostępne za ${left}`,
     collected: (points: number) => `+${points} pkt`,
+    collectedFirstTime: 'Nowy w kolekcji!',
     close: 'Zamknij',
   },
 
