@@ -18,6 +18,10 @@ repositories {
 	mavenCentral()
 }
 
+// Tomcat 11.0.29: poprawki CVE (2× Critical, 6× High) w 11.0.27 ze Spring Boot 4.2.0 (skan Grype w CI).
+// Usuń, gdy nowszy Spring Boot przyniesie Tomcat ≥ 11.0.29.
+ext['tomcat.version'] = '11.0.29'
+
 dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-webmvc'
 	implementation 'org.springframework.boot:spring-boot-starter-jdbc'
