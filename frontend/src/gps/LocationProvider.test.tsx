@@ -129,8 +129,8 @@ describe('LocationProvider demo and source switching', () => {
 
     const slider = screen.getByRole('slider', { name: /Prędkość/ })
     expect(slider).toHaveAttribute('min', '1')
-    expect(slider).toHaveAttribute('max', '50')
-    expect(slider).toHaveValue('50')
+    expect(slider).toHaveAttribute('max', '100')
+    expect(slider).toHaveValue('100')
     fireEvent.change(slider, { target: { value: '12' } })
     expect(slider).toHaveValue('12')
     const inputArrow = new KeyboardEvent('keydown', { code: 'ArrowRight', bubbles: true, cancelable: true })

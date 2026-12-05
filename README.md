@@ -80,7 +80,7 @@ Domyślnie aplikacja używa GPS przeglądarki. Aby rozpocząć od symulowanej po
 VITE_DEMO_LOCATION=1 ./scripts/dev.sh --open
 ```
 
-Po rejestracji steruj ruchem **strzałkami** i ustaw prędkość suwakiem (1–50 km/h, domyślnie 50). Symulator pozostaje w granicach
+Po rejestracji steruj ruchem **strzałkami** i ustaw prędkość suwakiem (1–100 km/h, domyślnie 100). Symulator pozostaje w granicach
 siatki Żor. Panel w grze pozwala przełączyć się między symulacją a prawdziwym GPS.
 
 Do pokazu pełnej rozgrywki bez wychodzenia uruchom backend i frontend w osobnych terminalach. Ten wariant korzysta

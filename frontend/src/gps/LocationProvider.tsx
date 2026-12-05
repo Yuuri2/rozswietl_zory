@@ -10,7 +10,7 @@ export function LocationProvider({
   children,
 }: PropsWithChildren<{ demoEnabled: boolean }>) {
   const [mode, setModeState] = useState<LocationMode>(demoEnabled ? 'simulation' : 'gps')
-  const [speedKmh, setSpeed] = useState(50)
+  const [speedKmh, setSpeed] = useState(100)
   const [cells, setCells] = useState<HexId[] | null>(null)
   const [resolution, setResolution] = useState(9)
   const [gridError, setGridError] = useState(false)
@@ -55,7 +55,7 @@ export function LocationProvider({
   }, [demoEnabled])
 
   const setSpeedKmh = useCallback((speed: number) => {
-    if (Number.isFinite(speed)) setSpeed(Math.min(50, Math.max(1, Math.round(speed))))
+    if (Number.isFinite(speed)) setSpeed(Math.min(100, Math.max(1, Math.round(speed))))
   }, [])
 
   const value = useMemo<LocationContextValue>(() => {
