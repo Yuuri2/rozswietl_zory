@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { CircleMarker, MapContainer, Polygon, TileLayer, Tooltip } from 'react-leaflet'
 import { api } from '../api'
 import type { GameMapProps } from '../contracts/game'
-import type { HexId } from '../contracts/types'
+import type { GameEvent, HexId } from '../contracts/types'
 import { useLocationControls } from '../gps'
 import { getFogHexes, hexToCenter, hexToPolygon } from '../geo'
 import { CaptureEmbers } from './CaptureEmbers'
@@ -14,6 +14,12 @@ import { MapBounds } from './MapBounds'
 import { PlayerMarker } from './PlayerMarker'
 import { TerritoryLayer } from './TerritoryLayer'
 import { ZorekMarkers } from './ZorekMarker'
+
+/** Mnożnik tylko dla eventu systemowego i tylko gdy tytuł go nie zawiera; event admina ma stałą nagrodę. */
+function eventLabel(event: GameEvent): string {
+  const multiplier = event.source === 'SYSTEM' && !event.title.includes('×') ? ` · ×${event.multiplier}` : ''
+  return `${event.title}${multiplier} · +${event.rewardPoints} pkt`
+}
 
 export function GameMap({ game, selectedHex, onSelectHex }: GameMapProps) {
   const [cells, setCells] = useState<HexId[]>([])
@@ -67,11 +73,15 @@ export function GameMap({ game, selectedHex, onSelectHex }: GameMapProps) {
             center={hexToCenter(event.hex)}
             radius={12}
             bubblingMouseEvents={false}
-            pathOptions={{ color: '#ffffff', fillColor: '#e4572e', fillOpacity: 0.95 }}
+            pathOptions={{
+              color: '#ffffff',
+              fillColor: event.source === 'ADMIN' ? '#7b5cff' : '#e4572e',
+              fillOpacity: 0.95,
+            }}
             eventHandlers={{ click: () => onSelectHex(event.hex) }}
           >
             <Tooltip>
-              {event.title} · ×{event.multiplier} · +{event.rewardPoints} pkt
+              {eventLabel(event)}
               <br />
               {event.description}
             </Tooltip>
