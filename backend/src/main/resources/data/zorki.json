@@ -8,7 +8,7 @@
     "hex": "891e059b047ffff",
     "description": "Żorek z książką.",
     "funFact": "Ciekawostka wkrótce.",
-    "photo": null
+    "photo": "/photos/1.webp"
   },
   {
     "id": "2",
@@ -63,7 +63,7 @@
     "hex": "891e059b047ffff",
     "description": "Żorek i Żorka – para młoda.",
     "funFact": "Ciekawostka wkrótce.",
-    "photo": null
+    "photo": "/photos/6.webp"
   },
   {
     "id": "7",
@@ -96,7 +96,7 @@
     "hex": "891e059b047ffff",
     "description": "Żorek rycerz.",
     "funFact": "Ciekawostka wkrótce.",
-    "photo": null
+    "photo": "/photos/9.webp"
   },
   {
     "id": "10",
