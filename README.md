@@ -7,6 +7,9 @@ przejmuje oraz rozwija heksy, a następnie rywalizuje o terytorium z innymi grac
 
 **Java 25 · Spring Boot 4 · React 19 · TypeScript · Leaflet · H3 · PostgreSQL 16**
 
+**▶ Zagraj: <https://rozswietl-2137.francecentral.cloudapp.azure.com>** — otwórz w Chrome na telefonie i zezwól
+na lokalizację.
+
 > Projekt MVP na hackathon. Najwygodniej uruchomić go lokalnie w Chrome; symulator lokalizacji pozwala testować grę
 > bez wychodzenia na zewnątrz.
 

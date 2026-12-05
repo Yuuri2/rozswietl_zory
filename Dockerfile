@@ -16,7 +16,11 @@ FROM eclipse-temurin:25-jdk AS backend
 WORKDIR /app/backend
 COPY backend/gradlew backend/settings.gradle backend/build.gradle ./
 COPY backend/gradle ./gradle
-RUN ./gradlew --no-daemon dependencies -q > /dev/null
+# Ponawianie: Maven Central chwilowo odpowiada 429 (limit dla współdzielonych IP runnerów GitHuba).
+RUN for attempt in 1 2 3 4; do \
+      ./gradlew --no-daemon dependencies -q > /dev/null && exit 0; \
+      echo "Pobieranie zależności nieudane (próba $attempt), ponawiam za $((attempt * 30)) s"; sleep $((attempt * 30)); \
+    done; exit 1
 COPY backend/src ./src
 COPY --from=frontend /app/frontend/dist ./src/main/resources/static
 RUN ./gradlew --no-daemon bootJar -q && cp build/libs/*-SNAPSHOT.jar /app/app.jar
