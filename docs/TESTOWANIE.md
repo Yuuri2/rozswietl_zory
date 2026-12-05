@@ -73,6 +73,17 @@ Dane dev zostają w wolumenie `rz-dev-data`. Usunięcie: `down -v` (kasuje bazę
 8. Wróć do heksa z kroku 3 i ulepsz go (koszt 50).
 9. Druga karta w trybie incognito: drugi gracz, inna gildia, atak na heks pierwszego.
 
+### Tryb demonstracyjny: symulowana lokalizacja
+Uruchom frontend z flagą `VITE_DEMO_LOCATION=1` (bez flagi działa zwykły GPS):
+```powershell
+$env:VITE_DEMO_LOCATION = '1'; npm run dev
+```
+W Bash użyj `VITE_DEMO_LOCATION=1 npm run dev`.
+W buildzie demo symulacja jest aktywna domyślnie, więc przeglądarka nie pyta o GPS. Zarejestruj gracza, steruj
+pozycją strzałkami, a suwakiem ustaw prędkość 1–30 km/h (domyślnie 5 km/h). Znacznik startuje w centrum mapy
+i zatrzymuje się na granicy siatki Żor. Panel pozwala przełączyć się na prawdziwy GPS; ponowne wybranie symulacji
+wznawia jej ostatnią pozycję. Strzałki nie sterują symulatorem, gdy fokus jest na kontrolce formularza.
+
 ### Firefox: udawana pozycja GPS (Firefox nie ma panelu Sensors)
 Najlepiej w osobnym profilu (`firefox -P`), bo ustawienia działają dla wszystkich stron.
 1. Wpisz w pasku adresu `about:config` i zaakceptuj ostrzeżenie.

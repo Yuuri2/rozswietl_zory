@@ -1,5 +1,6 @@
 import { actions } from './api'
 import type { Session } from './contracts/game'
+import { LocationProvider } from './gps'
 import { GameMap } from './map/GameMap'
 import { useGame } from './state/game'
 import { useSession } from './state/session'
@@ -15,5 +16,9 @@ function LiveGame({ session }: { session: Session }) {
 export default function App() {
   const session = useSession()
   if (!session.hasToken) return <Onboarding onRegister={session.register} />
-  return <LiveGame session={session} />
+  return (
+    <LocationProvider demoEnabled={import.meta.env.VITE_DEMO_LOCATION === '1'}>
+      <LiveGame session={session} />
+    </LocationProvider>
+  )
 }

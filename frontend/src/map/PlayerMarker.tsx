@@ -5,15 +5,21 @@ import type { PositionReading } from '../contracts/types'
 const PLAYER_COLOR = '#4285f4'
 
 /** Pozycja gracza: kropka i krąg dokładności GPS. Przy pierwszym odczycie mapa przesuwa się na gracza. */
-export function PlayerMarker({ position }: { position: PositionReading | null }) {
+export function PlayerMarker({ position, follow = false }: { position: PositionReading | null; follow?: boolean }) {
   const map = useMap()
   const centered = useRef(false)
 
   useEffect(() => {
-    if (!position || centered.current) return
+    if (!position) return
+    if (follow) {
+      centered.current = true
+      map.panTo([position.lat, position.lng])
+      return
+    }
+    if (centered.current) return
     centered.current = true
     map.panTo([position.lat, position.lng])
-  }, [map, position])
+  }, [follow, map, position])
 
   if (!position) return null
   const center: [number, number] = [position.lat, position.lng]

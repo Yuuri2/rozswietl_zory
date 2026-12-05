@@ -83,6 +83,24 @@ small, .muted { color: var(--muted); }
 .banner-info { background: var(--panel-2); }
 .banner-warn { background: #5a2a00; }
 
+.demo-location {
+  display: grid; grid-template-columns: 1fr auto; gap: 0.35rem 0.75rem; align-items: center;
+  padding: 0.5rem 0.75rem; background: var(--panel-2); z-index: 1000;
+}
+.demo-location__status { font-size: 0.9rem; font-weight: 700; }
+.demo-location__sources { display: flex; gap: 0.35rem; }
+.demo-location__sources button { min-height: 44px; padding: 0.3rem 0.65rem; }
+.demo-location label { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 0.5rem; margin: 0; }
+.demo-location output { color: var(--accent); }
+.demo-location input[type='range'] { grid-column: 1 / -1; min-height: 24px; padding: 0; accent-color: var(--accent); }
+.demo-location__help, .demo-location__error { grid-column: 1 / -1; margin: 0; font-size: 0.85rem; }
+.demo-location__help { color: var(--muted); }
+.demo-location__error { color: #ffd1a8; }
+@media (max-width: 360px) {
+  .demo-location { grid-template-columns: minmax(0, 1fr); }
+  .demo-location__sources { flex-wrap: wrap; }
+}
+
 .map-stub { display: grid; place-items: center; height: 100%; color: var(--muted); }
 
 /* Mapa B2 (prośba B-do-C-01): pełna wysokość widoku */

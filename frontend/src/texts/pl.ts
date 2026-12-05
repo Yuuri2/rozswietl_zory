@@ -51,6 +51,20 @@ const pl = {
     reload: 'Odśwież',
   },
 
+  demoLocation: {
+    panelLabel: 'Sterowanie lokalizacją demonstracyjną',
+    sourceLabel: 'Źródło lokalizacji',
+    simulation: 'Symulacja',
+    gps: 'Prawdziwy GPS',
+    simulationActive: 'Symulowana lokalizacja',
+    loadingGrid: 'Ładowanie siatki miasta…',
+    gpsActive: 'Prawdziwy GPS',
+    speedLabel: 'Prędkość',
+    speedValue: (speed: number) => `${speed} km/h`,
+    keyboardHelp: 'Strzałki przesuwają znacznik. Ruch zatrzymuje się na granicy Żor.',
+    gridError: 'Nie udało się pobrać siatki miasta. Odśwież stronę, aby spróbować ponownie.',
+  },
+
   hex: {
     title: 'Heks',
     current: 'Jesteś tutaj',

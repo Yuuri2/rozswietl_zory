@@ -3,6 +3,7 @@ import { CircleMarker, MapContainer, Polygon, TileLayer, Tooltip } from 'react-l
 import { api } from '../api'
 import type { GameMapProps } from '../contracts/game'
 import type { HexId } from '../contracts/types'
+import { useLocationControls } from '../gps'
 import { getFogHexes, hexToCenter, hexToPolygon } from '../geo'
 import { MapBounds } from './MapBounds'
 import { PlayerMarker } from './PlayerMarker'
@@ -10,6 +11,7 @@ import { TerritoryLayer } from './TerritoryLayer'
 
 export function GameMap({ game, selectedHex, onSelectHex }: GameMapProps) {
   const [cells, setCells] = useState<HexId[]>([])
+  const location = useLocationControls()
 
   useEffect(() => {
     let active = true
@@ -76,7 +78,7 @@ export function GameMap({ game, selectedHex, onSelectHex }: GameMapProps) {
           </CircleMarker>
         ))}
 
-        <PlayerMarker position={game.position} />
+        <PlayerMarker position={game.position} follow={location.mode === 'simulation'} />
 
         {selectedHex !== null && (
           <Polygon

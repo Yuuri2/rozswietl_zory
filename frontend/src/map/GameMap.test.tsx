@@ -2,6 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import { afterEach, vi } from 'vitest'
 import { examples } from '../contracts/examples'
 import type { GameState } from '../contracts/game'
+import { LocationContext, type LocationContextValue } from '../gps/location-context'
 import { api } from '../api'
 import { hexToCenter, hexToPolygon } from '../geo'
 import { GameMap } from './GameMap'
@@ -109,6 +110,60 @@ describe('GameMap', () => {
     expect(mapMock.panTo).toHaveBeenCalledWith([50.043, 18.705])
     rerender(<GameMap game={{ ...game, position: { ...position, lat: 50.044 } }} selectedHex={null} onSelectHex={vi.fn()} />)
     expect(mapMock.panTo).toHaveBeenCalledTimes(1)
+  })
+
+  it('follows each position update only when the selected location source is simulation', () => {
+    vi.mocked(api.getHexes).mockResolvedValue({ resolution: 9, cells: [] })
+    const position = { lat: 50.043, lng: 18.705, accuracy: 5, timestamp: 0 }
+    const game: GameState = {
+      me: null, zorki: [], revealed: [], events: [], territory: [],
+      currentHex: null, position, gpsStatus: 'granted',
+      isPresent: () => false, refresh: async () => {},
+    }
+    const locationValue = (mode: LocationContextValue['mode']): LocationContextValue => ({
+      demoEnabled: true,
+      mode,
+      setMode: vi.fn(),
+      speedKmh: 5,
+      setSpeedKmh: vi.fn(),
+      status: 'granted',
+      reading: position,
+      gridError: false,
+    })
+
+    const gps = render(
+      <LocationContext.Provider value={locationValue('gps')}>
+        <GameMap game={game} selectedHex={null} onSelectHex={vi.fn()} />
+      </LocationContext.Provider>,
+    )
+    gps.rerender(
+      <LocationContext.Provider value={locationValue('gps')}>
+        <GameMap
+          game={{ ...game, position: { ...position, lat: position.lat + 0.001 } }}
+          selectedHex={null}
+          onSelectHex={vi.fn()}
+        />
+      </LocationContext.Provider>,
+    )
+    expect(mapMock.panTo).toHaveBeenCalledTimes(1)
+    gps.unmount()
+
+    mapMock.panTo.mockClear()
+    const simulation = render(
+      <LocationContext.Provider value={locationValue('simulation')}>
+        <GameMap game={game} selectedHex={null} onSelectHex={vi.fn()} />
+      </LocationContext.Provider>,
+    )
+    simulation.rerender(
+      <LocationContext.Provider value={locationValue('simulation')}>
+        <GameMap
+          game={{ ...game, position: { ...position, lat: position.lat + 0.001 } }}
+          selectedHex={null}
+          onSelectHex={vi.fn()}
+        />
+      </LocationContext.Provider>,
+    )
+    expect(mapMock.panTo).toHaveBeenCalledTimes(2)
   })
 
   it('without a GPS reading there is no player marker', () => {
