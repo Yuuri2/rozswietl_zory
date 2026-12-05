@@ -6,11 +6,14 @@ import type { HexId } from '../contracts/types'
 import { useLocationControls } from '../gps'
 import { getFogHexes, hexToCenter, hexToPolygon } from '../geo'
 import { CaptureEmbers } from './CaptureEmbers'
+import { CollectBurst } from './CollectBurst'
+import { FogReveal } from './FogReveal'
 import { HexClickSelect } from './HexClickSelect'
 import { LocateButton } from './LocateButton'
 import { MapBounds } from './MapBounds'
 import { PlayerMarker } from './PlayerMarker'
 import { TerritoryLayer } from './TerritoryLayer'
+import { ZorekMarkers } from './ZorekMarker'
 
 export function GameMap({ game, selectedHex, onSelectHex }: GameMapProps) {
   const [cells, setCells] = useState<HexId[]>([])
@@ -31,7 +34,6 @@ export function GameMap({ game, selectedHex, onSelectHex }: GameMapProps) {
   const now = Date.now()
   const fogHexes = getFogHexes(cells, game.revealed, now)
   const eventByHex = new Map(game.events.map((event) => [event.hex, event]))
-  const collected = new Set(game.me ? Object.keys(game.me.collection) : [])
 
   return (
     <div className="game-map" aria-label="Mapa Żor">
@@ -52,25 +54,13 @@ export function GameMap({ game, selectedHex, onSelectHex }: GameMapProps) {
           />
         ))}
 
-        {game.zorki.map((zorek) => (
-          <CircleMarker
-            key={`zorek-${zorek.id}`}
-            center={[zorek.lat, zorek.lng]}
-            radius={9}
-            bubblingMouseEvents={false}
-            pathOptions={{
-              color: '#ffb020',
-              fillColor: collected.has(zorek.id) ? '#3ecf8e' : '#ffb020',
-              fillOpacity: 1,
-            }}
-            eventHandlers={{ click: () => onSelectHex(zorek.hex) }}
-          >
-            <Tooltip>{collected.has(zorek.id) ? 'Żorek odebrany' : zorek.name}</Tooltip>
-          </CircleMarker>
-        ))}
+        <FogReveal fogHexes={fogHexes} from={game.currentHex} />
+
+        <ZorekMarkers zorki={game.zorki} me={game.me} now={now} onSelectHex={onSelectHex} />
 
         <TerritoryLayer territory={game.territory} onSelectHex={onSelectHex} />
         <CaptureEmbers territory={game.territory} />
+        <CollectBurst zorki={game.zorki} />
 
         {game.events.map((event) => (
           <CircleMarker
