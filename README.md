@@ -18,6 +18,7 @@ Aplikacja do promowania miasta Żory, jego historii, zabytków oraz uroku poprze
 
 ## Start lokalnie
 ```bash
+./scripts/dev.sh                                         # wszystko jedną komendą: baza + backend + front (docs/TESTOWANIE.md)
 docker compose -f docker-compose.dev.yml up -d          # PostgreSQL dev (rz/rz)
 cd backend && ./gradlew bootRun                          # http://localhost:8080
 cd frontend && npm ci && npm run dev                     # http://localhost:5173, proxy /api → 8080

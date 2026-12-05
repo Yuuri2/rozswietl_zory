@@ -3,6 +3,14 @@
 Stan na 2026-12-05: backend (A1–A4, C3), moduły frontu (B1–B4, C1–C3) i integracja C4 są gotowe.
 `App.tsx` używa prawdziwych modułów B. Pełną grę sprawdza się w przeglądarce (krok 3) albo w kontenerze (krok 4).
 
+## Szybki start: jedna komenda
+```bash
+./scripts/dev.sh            # baza dev + backend :8080 + front :5173; Ctrl+C zatrzymuje backend i front
+./scripts/dev.sh --smoke    # to samo + test API (scripts/smoke-api.sh)
+./scripts/dev.sh --open     # to samo + otwiera przeglądarkę
+```
+Po „GOTOWE” otwórz http://localhost:5173 i ustaw pozycję GPS (krok 3, Firefox niżej). Logi: `/tmp/rozswietl-zory-dev/`.
+
 ## 0. Wymagania
 - Docker działa bez `sudo` (`docker info`). Bez aktywnej grupy `docker` poprzedzaj komendy przez `sg docker -c "…"`.
 - Node 22 (`node -v`), `curl`, `jq`.
