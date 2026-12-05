@@ -31,7 +31,10 @@ else
     --storage-sku StandardSSD_LRS --os-disk-size-gb 32 \
     --os-disk-delete-option Delete --nic-delete-option Delete \
     --public-ip-sku Standard --public-ip-address-dns-name "$VM_DNS" \
-    --nsg-rule SSH --custom-data "$init" -o none
+    --nsg-rule SSH --custom-data "$init" -o none \
+    || echo "az vm create zwrócił błąd; sprawdzam, czy VM mimo to powstała (bywa chwilowe ResourceNotFound)"
+  for ((i = 0; i < 12; i++)); do az vm show -g "$RG" -n "$VM_NAME" >/dev/null 2>&1 && break; sleep 10; done
+  az vm show -g "$RG" -n "$VM_NAME" >/dev/null 2>&1 || die "VM nie powstała (wyżej błąd z az vm create)"
 fi
 
 step "Porty 80 i 443 (HTTP → HTTPS, Caddy)"
