@@ -34,6 +34,11 @@ const pl = {
     collection: 'Kolekcja',
   },
 
+  map: {
+    locateMe: 'Pokaż moją lokalizację',
+    noLocation: 'Brak lokalizacji',
+  },
+
   location: {
     deniedTitle: 'Lokalizacja wyłączona',
     deniedBody:

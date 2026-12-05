@@ -5,7 +5,9 @@ import type { GameMapProps } from '../contracts/game'
 import type { HexId } from '../contracts/types'
 import { useLocationControls } from '../gps'
 import { getFogHexes, hexToCenter, hexToPolygon } from '../geo'
+import { CaptureEmbers } from './CaptureEmbers'
 import { HexClickSelect } from './HexClickSelect'
+import { LocateButton } from './LocateButton'
 import { MapBounds } from './MapBounds'
 import { PlayerMarker } from './PlayerMarker'
 import { TerritoryLayer } from './TerritoryLayer'
@@ -68,6 +70,7 @@ export function GameMap({ game, selectedHex, onSelectHex }: GameMapProps) {
         ))}
 
         <TerritoryLayer territory={game.territory} onSelectHex={onSelectHex} />
+        <CaptureEmbers territory={game.territory} />
 
         {game.events.map((event) => (
           <CircleMarker
@@ -83,6 +86,7 @@ export function GameMap({ game, selectedHex, onSelectHex }: GameMapProps) {
         ))}
 
         <PlayerMarker position={game.position} follow={location.mode === 'simulation'} />
+        <LocateButton position={game.position} />
 
         {selectedHex !== null && (
           <Polygon

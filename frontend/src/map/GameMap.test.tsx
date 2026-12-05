@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, vi } from 'vitest'
 import { examples } from '../contracts/examples'
 import type { GameState } from '../contracts/game'
@@ -18,6 +18,8 @@ const mapMock = vi.hoisted(() => ({
   setMinZoom: vi.fn(),
   getBoundsZoom: vi.fn(() => 13),
   panTo: vi.fn(),
+  flyTo: vi.fn(),
+  getZoom: vi.fn(() => 14),
 }))
 
 vi.mock('react-leaflet', () => ({
@@ -32,6 +34,7 @@ vi.mock('react-leaflet', () => ({
   CircleMarker: ({ children, center }: { children: React.ReactNode; center: [number, number] }) => (
     <div data-testid="circle-marker" data-center={JSON.stringify(center)}>{children}</div>
   ),
+  Marker: () => <div data-testid="marker" />,
   Tooltip: ({ children }: { children: React.ReactNode }) => <span>{children}</span>,
 }))
 
@@ -195,6 +198,24 @@ describe('GameMap', () => {
     expect(bounds.getWest()).toBeLessThan(west)
     expect(bounds.getEast()).toBeGreaterThan(east)
     expect(mapMock.setMinZoom).toHaveBeenCalledWith(13)
+  })
+  it('has a locate button that flies to the player, and burns a hex captured after the first render', () => {
+    vi.mocked(api.getHexes).mockResolvedValue({ resolution: 9, cells: [] })
+    const position = { lat: 50.043, lng: 18.705, accuracy: 5, timestamp: 0 }
+    const [captured] = examples.territory
+    const game: GameState = {
+      me: null, zorki: [], revealed: [], events: [], territory: [],
+      currentHex: null, position, gpsStatus: 'granted',
+      isPresent: () => false, refresh: async () => {},
+    }
+    const { rerender } = render(<GameMap game={game} selectedHex={null} onSelectHex={vi.fn()} />)
+    expect(screen.queryByTestId('marker')).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Pokaż moją lokalizację' }))
+    expect(mapMock.flyTo).toHaveBeenCalledWith([50.043, 18.705], 16, { duration: 0.8 })
+
+    rerender(<GameMap game={{ ...game, territory: [captured] }} selectedHex={null} onSelectHex={vi.fn()} />)
+    expect(screen.getByTestId('marker')).toBeInTheDocument()
   })
 })
 
