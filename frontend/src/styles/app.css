@@ -246,7 +246,7 @@ small, .muted { color: var(--muted); }
   to   { stroke: #ff7a1a; fill: #ff7a1a; fill-opacity: 0; stroke-opacity: 0; }
 }
 
-/* Żorek: płomyczek na mapie. ready = migocze, cooldown = przygaszony, owned = znaczek ✓ */
+/* Żorek: płomyczek na mapie. undiscovered = przygaszony, owned = kolorowy ze znaczkiem ✓ (migocze, gdy ready) */
 .zorek-icon { background: none; border: 0; }
 .zorek-icon .zorek-flame {
   display: block; overflow: visible;
@@ -256,8 +256,8 @@ small, .muted { color: var(--muted); }
 .zorek-flame-outer { fill: #ff7a1a; stroke: #c1440e; stroke-width: 1; }
 .zorek-flame-mid { fill: #ffb020; }
 .zorek-flame-core { fill: #fff3b0; }
-.zorek-icon--ready .zorek-flame { animation: zorek-flicker 2.4s ease-in-out infinite; }
-.zorek-icon--cooldown .zorek-flame { filter: grayscale(0.75) brightness(0.8) drop-shadow(0 1px 1px #0008); opacity: 0.75; }
+.zorek-icon--owned.zorek-icon--ready .zorek-flame { animation: zorek-flicker 2.4s ease-in-out infinite; }
+.zorek-icon--undiscovered .zorek-flame { filter: grayscale(0.75) brightness(0.8) drop-shadow(0 1px 1px #0008); opacity: 0.75; }
 .zorek-badge {
   position: absolute; top: -2px; right: -4px;
   display: grid; place-items: center;
@@ -358,7 +358,7 @@ small, .muted { color: var(--muted); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .zorek-icon--ready .zorek-flame { animation: none; }
+  .zorek-icon--owned.zorek-icon--ready .zorek-flame { animation: none; }
   .collect-ring, .collect-spark, .collect-flare { display: none; }
   .collect-points, .collect-first { animation: collect-fade 1.8s ease-out forwards; }
   .fog-lift { animation: reveal-fade 0.6s ease-out both; }

@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, vi } from 'vitest'
 import { examples } from '../contracts/examples'
 import type { GameState } from '../contracts/game'
+import type { GameEvent } from '../contracts/types'
 import { LocationContext, type LocationContextValue } from '../gps/location-context'
 import { api } from '../api'
 import { hexToCenter, hexToPolygon } from '../geo'
@@ -102,6 +103,35 @@ describe('GameMap', () => {
     await waitFor(() => expect(screen.getAllByTestId('polygon').length).toBeGreaterThan(0))
     expect(screen.getAllByTestId('circle-marker')
       .filter((marker) => marker.textContent?.includes('Wydarzenie ×3'))).toHaveLength(1)
+  })
+
+  it('labels a system event once with its multiplier and an admin event without one', async () => {
+    vi.mocked(api.getHexes).mockResolvedValue({ resolution: 9, cells: [] })
+    const [systemEvent] = examples.events
+    const adminEvent: GameEvent = {
+      ...systemEvent,
+      id: 'admin-1',
+      source: 'ADMIN',
+      hex: examples.hexes.cells[5],
+      title: 'Festyn na rynku',
+      description: 'Przyjdź na rynek',
+      rewardPoints: 120,
+      multiplier: 1,
+    }
+    const game: GameState = {
+      me: null, zorki: [], revealed: [], events: [systemEvent, adminEvent], territory: [],
+      currentHex: null, position: null, gpsStatus: 'pending',
+      isPresent: () => false, refresh: async () => {},
+    }
+
+    render(<GameMap game={game} selectedHex={null} onSelectHex={vi.fn()} />)
+
+    const [systemMarker, adminMarker] = screen.getAllByTestId('circle-marker')
+    expect(systemMarker).toHaveTextContent('Wydarzenie ×3 · +60 pkt')
+    expect(systemMarker.textContent?.match(/×3/g)).toHaveLength(1)
+    expect(adminMarker).toHaveTextContent('Festyn na rynku · +120 pkt')
+    expect(adminMarker).toHaveTextContent('Przyjdź na rynek')
+    expect(adminMarker).not.toHaveTextContent('×')
   })
 
   it('shows the player at the GPS position with an accuracy circle and pans to it once', async () => {

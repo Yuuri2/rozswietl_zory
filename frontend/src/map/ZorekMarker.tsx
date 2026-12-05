@@ -23,19 +23,24 @@ export function zorekState(zorek: Zorek, me: Me | null, now: number): ZorekState
 
 const icons = new Map<string, DivIcon>()
 
-/** Ikona Żorka dla stanu; cache'owana, żeby nie tworzyć nowej przy każdym renderze mapy. */
+/**
+ * Ikona Żorka: nieodkryty (poza kolekcją) przygaszony, odkryty kolorowy ze znaczkiem ✓; odkryty migocze, gdy można
+ * go znów odebrać. Cache'owana, żeby nie tworzyć nowej przy każdym renderze mapy.
+ */
 export function zorekIcon(state: ZorekState, owned: boolean): DivIcon {
-  const key = `${state}|${owned}`
-  let icon = icons.get(key)
+  const className = owned
+    ? `zorek-icon zorek-icon--owned zorek-icon--${state}`
+    : 'zorek-icon zorek-icon--undiscovered'
+  let icon = icons.get(className)
   if (!icon) {
     icon = divIcon({
-      className: `zorek-icon zorek-icon--${state}${owned ? ' zorek-icon--owned' : ''}`,
+      className,
       html: ZOREK_FLAME_SVG + (owned ? OWNED_BADGE : ''),
       iconSize: [36, 44],
       iconAnchor: [18, 42],
       tooltipAnchor: [0, -34],
     })
-    icons.set(key, icon)
+    icons.set(className, icon)
   }
   return icon
 }
@@ -47,7 +52,7 @@ interface ZorekMarkersProps {
   onSelectHex(hex: HexId): void
 }
 
-/** Żorki na mapie jako płomyczki: migoczące gdy można odebrać, przygaszone w czasie odnowienia, ✓ gdy są w kolekcji. */
+/** Żorki na mapie jako płomyczki: przygaszone przed pierwszym odbiorem, kolorowe ze znaczkiem ✓ po odkryciu. */
 export function ZorekMarkers({ zorki, me, now, onSelectHex }: ZorekMarkersProps) {
   return (
     <>

@@ -42,18 +42,25 @@ describe('zorekState', () => {
 })
 
 describe('zorekIcon', () => {
-  it('builds a flame icon with state and owned classes and reuses it for the same state', () => {
-    const ready = zorekIcon('ready', false)
-    expect(ready.options.className).toBe('zorek-icon zorek-icon--ready')
-    expect(ready.options.html).toContain('zorek-flame')
-    expect(ready.options.html).not.toContain('zorek-badge')
-    expect(ready.options.iconSize).toEqual([36, 44])
+  it('dims an undiscovered Żorek without a badge, whatever its cooldown state', () => {
+    const undiscovered = zorekIcon('ready', false)
+    expect(undiscovered.options.className).toBe('zorek-icon zorek-icon--undiscovered')
+    expect(undiscovered.options.html).toContain('zorek-flame')
+    expect(undiscovered.options.html).not.toContain('zorek-badge')
+    expect(undiscovered.options.iconSize).toEqual([36, 44])
+    expect(zorekIcon('cooldown', false)).toBe(undiscovered)
+  })
 
-    const owned = zorekIcon('cooldown', true)
-    expect(owned.options.className).toBe('zorek-icon zorek-icon--cooldown zorek-icon--owned')
-    expect(owned.options.html).toContain('zorek-badge')
+  it('shows a discovered Żorek in colour with the green badge, flickering only when ready', () => {
+    const ready = zorekIcon('ready', true)
+    expect(ready.options.className).toBe('zorek-icon zorek-icon--owned zorek-icon--ready')
+    expect(ready.options.html).toContain('zorek-badge')
 
-    expect(zorekIcon('ready', false)).toBe(ready)
+    const cooling = zorekIcon('cooldown', true)
+    expect(cooling.options.className).toBe('zorek-icon zorek-icon--owned zorek-icon--cooldown')
+    expect(cooling.options.html).toContain('zorek-badge')
+
+    expect(zorekIcon('ready', true)).toBe(ready)
   })
 })
 
@@ -69,17 +76,17 @@ describe('ZorekMarkers', () => {
 
     const [first, second] = screen.getAllByTestId('zorek-marker')
     expect(first).toHaveAttribute('data-position', JSON.stringify([z1.lat, z1.lng]))
-    expect(first).toHaveAttribute('data-class', 'zorek-icon zorek-icon--cooldown zorek-icon--owned')
+    expect(first).toHaveAttribute('data-class', 'zorek-icon zorek-icon--owned zorek-icon--cooldown')
     expect(first).toHaveTextContent('Żorek odebrany')
-    expect(second).toHaveAttribute('data-class', 'zorek-icon zorek-icon--ready')
+    expect(second).toHaveAttribute('data-class', 'zorek-icon zorek-icon--undiscovered')
     expect(second).toHaveTextContent(z2.name)
 
     fireEvent.click(second)
     expect(onSelectHex).toHaveBeenCalledWith(z2.hex)
   })
 
-  it('shows every Żorek as ready and not owned without a player', () => {
+  it('shows every Żorek as undiscovered without a player', () => {
     render(<ZorekMarkers zorki={[z1]} me={null} now={now} onSelectHex={vi.fn()} />)
-    expect(screen.getByTestId('zorek-marker')).toHaveAttribute('data-class', 'zorek-icon zorek-icon--ready')
+    expect(screen.getByTestId('zorek-marker')).toHaveAttribute('data-class', 'zorek-icon zorek-icon--undiscovered')
   })
 })

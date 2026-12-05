@@ -13,6 +13,8 @@ spring:
 
 server:
   port: ${PORT:8080}
+  # Za Caddy (infra/vm): prawdziwe IP klienta z X-Forwarded-For, inaczej limit logowania admina liczy wszystkich jako IP proxy.
+  forward-headers-strategy: native
 
 app:
   admin:

@@ -98,7 +98,7 @@
     .pink { color: var(--pink); }
     .subhead { max-width: 28em; margin-top: 1.1em; font-size: clamp(19px, 2.2vw, 31px); color: var(--ink); }
     .footer { margin-top: auto; letter-spacing: .08em; }
-    .footer .page { color: var(--lime); font-weight: 700; }
+    .footer .page { color: var(--lime); font-weight: 700; display: none; }
 
     .hero {
       position: relative;
@@ -119,6 +119,10 @@
       transform: translateY(-45%);
       opacity: .96;
     }
+    .hero-art .route-path { animation: route-flow 5s linear infinite; }
+    .hero-art .hero-lit { animation: hero-hex-glow 3.6s ease-in-out infinite; }
+    .hero-art .hero-lit:nth-child(2) { animation-delay: .8s; }
+    .hero-art .hero-lit:nth-child(3) { animation-delay: 1.6s; }
 
     .section-heading { margin: 5.5% 0 3.5%; }
     .section-heading p { max-width: 32em; margin-top: 1em; }
@@ -143,6 +147,25 @@
     .loop-step b { display: block; margin-bottom: 1.25em; color: var(--lime); font-size: clamp(11px, 1.2vw, 17px); letter-spacing: .1em; }
     .loop-step p { margin-top: .75em; font-size: clamp(14px, 1.35vw, 19px); }
     .micro-note { margin-top: 3%; font-size: clamp(12px, 1.2vw, 17px); }
+    .reveal-preview {
+      display: flex; align-items: center; gap: 1.5rem; margin-top: 2.2%; padding: .65rem 1rem;
+      border: 1px solid var(--line); border-radius: 14px; background: rgba(16, 35, 43, .62);
+    }
+    .reveal-cells { display: flex; align-items: center; gap: 5px; flex: 0 0 auto; }
+    .reveal-cell {
+      position: relative; width: clamp(34px, 4vw, 54px); aspect-ratio: .88;
+      clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+      background: rgba(98, 217, 206, .32);
+    }
+    .reveal-cell::after {
+      content: ""; position: absolute; inset: 0; background: #1a2c34;
+      animation: fog-peel 3.8s cubic-bezier(.5, 0, .75, 0) infinite;
+    }
+    .reveal-cell:nth-child(2)::after { animation-delay: .18s; }
+    .reveal-cell:nth-child(4)::after { animation-delay: .36s; }
+    .reveal-copy { display: grid; gap: .15rem; }
+    .reveal-copy strong { color: var(--cyan); font-size: clamp(12px, 1.2vw, 17px); }
+    .reveal-copy span { color: var(--muted); font-size: clamp(11px, 1vw, 14px); }
 
     .split { display: grid; grid-template-columns: 1.02fr .98fr; gap: 8%; align-items: center; flex: 1; }
     .stat { display: flex; align-items: baseline; gap: .22em; margin: .16em 0; color: var(--lime); font-size: clamp(84px, 15vw, 210px); font-weight: 790; line-height: .9; letter-spacing: -.09em; }
@@ -154,6 +177,19 @@
     .card-tile span { width: 34%; aspect-ratio: 1; border: 1px solid currentColor; border-radius: 50% 50% 46% 46%; color: var(--lime); opacity: .8; }
     .card-tile:nth-child(3n) span { color: var(--cyan); }
     .card-tile:nth-child(4n) span { color: var(--orange); }
+    .card-tile--active { position: relative; z-index: 1; overflow: visible; animation: card-arrive 3.2s ease-in-out infinite; }
+    .card-tile--active::before {
+      content: ""; position: absolute; inset: 10%; border: 1px solid rgba(255, 209, 102, .8);
+      border-radius: 50%; animation: collect-ring 2.4s ease-out infinite;
+    }
+    .card-tile--active .collect-flame { width: 36%; height: auto; filter: drop-shadow(0 0 8px #ffb020); animation: zorek-flicker 2.4s ease-in-out infinite; }
+    .card-tile--active .collect-points {
+      position: absolute; left: 50%; bottom: -7%; margin: 0; white-space: nowrap;
+      color: #ffd166; font-size: clamp(9px, 1vw, 14px); text-shadow: 0 2px 4px #09151c;
+      animation: points-float 2.4s ease-out infinite;
+    }
+    .collection-caption { grid-column: 1 / -1; color: var(--muted); font-size: clamp(10px, 1vw, 14px); text-align: center; }
+    .slide-collection .collection { width: min(100%, 350px); gap: 7px; }
 
     .territory { position: relative; min-height: 300px; display: grid; place-items: center; }
     .hex-grid { display: grid; grid-template-columns: repeat(5, 76px); gap: 6px; transform: rotate(-12deg); }
@@ -167,6 +203,8 @@
     .hex:nth-child(7n + 3) { background: rgba(98, 217, 206, .23); color: var(--cyan); }
     .hex:nth-child(6), .hex:nth-child(11), .hex:nth-child(16) { transform: translateY(43px); }
     .hex:nth-child(3), .hex:nth-child(14) { background: rgba(242, 138, 165, .20); color: var(--pink); }
+    .hex.hex--capturing { position: relative; animation: capture-heat 2s ease-in-out infinite; }
+    .capture-spark { position: absolute; top: 7px; right: 13px; color: #fff3b0; font-size: 17px; animation: spark-rise 1.4s ease-out infinite; }
     .territory-label { position: absolute; right: 0; bottom: 3%; padding: 1em 1.3em; border: 1px solid var(--line); border-radius: 12px; background: var(--night); color: var(--muted); font-size: 14px; }
 
     .value-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4%; margin: 2% 0 3%; }
@@ -178,6 +216,41 @@
     .value-card:nth-child(3) .tag { color: var(--orange); }
     .value-card p { margin-top: .8em; font-size: clamp(14px, 1.35vw, 19px); }
     .truth-note { padding: .8em 1em; border-left: 2px solid var(--orange); color: var(--muted); font-size: clamp(12px, 1.2vw, 17px); }
+    .business-flow {
+      display: flex; align-items: center; justify-content: center; gap: 1rem; margin: 0 0 2%;
+      color: var(--ink); font-size: clamp(11px, 1.15vw, 16px); text-align: center;
+    }
+    .business-flow span { padding: .6em .9em; border: 1px solid var(--line); border-radius: 999px; background: rgba(16, 35, 43, .75); }
+    .business-flow b { color: var(--lime); font-size: 1.4em; }
+    .truth-note strong { color: var(--orange); }
+    .slide-business .topline { margin-bottom: 0; }
+    .slide-business .section-heading { margin: 2.8% 0 1.5%; }
+    .slide-business .section-heading h2 { font-size: clamp(34px, 4.5vw, 58px); }
+    .slide-business .value-grid { margin: 1% 0 1.5%; }
+    .slide-business .value-card { min-height: 0; padding: 4%; }
+    .slide-business .value-card .tag { margin-bottom: .8em; }
+    .slide-business .value-card h3 { font-size: clamp(18px, 2vw, 28px); }
+    .slide-business .value-card p { margin-top: .5em; font-size: clamp(12px, 1.15vw, 16px); }
+    .slide-business .truth-note { padding: .5em .8em; line-height: 1.3; }
+    .slide-loop .topline { margin-bottom: 0; }
+    .slide-loop .section-heading { margin: 2.8% 0 1.5%; }
+    .slide-loop .section-heading h2 { max-width: none; font-size: clamp(34px, 4.2vw, 56px); }
+    .slide-loop .section-heading br { display: none; }
+    .slide-loop .loop { gap: 1.2%; margin-top: 1%; }
+    .slide-loop .loop-step { min-height: 0; padding: 4% 5%; }
+    .slide-loop .loop-step b { margin-bottom: .65em; }
+    .slide-loop .loop-step p { margin-top: .5em; }
+    .slide-loop .micro-note { margin-top: 1.5%; }
+    .slide-loop .reveal-preview { gap: 1rem; margin-top: 1.2%; padding: .45rem .8rem; }
+    .slide-demo .topline { margin-bottom: 0; }
+    .slide-demo .section-heading { margin: 3% 0 1%; }
+    .slide-demo .section-heading h2 { max-width: none; font-size: clamp(40px, 6vw, 78px); }
+    .demo-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4%; margin: 3% 0 2%; }
+    .demo-step { min-height: 180px; padding: 5%; border: 1px solid var(--line); border-radius: 18px; background: rgba(16, 35, 43, .72); }
+    .demo-step b { display: block; margin-bottom: 1em; color: var(--lime); font-size: clamp(11px, 1.1vw, 15px); letter-spacing: .1em; }
+    .demo-step p { margin-top: .6em; font-size: clamp(14px, 1.4vw, 19px); }
+    .demo-cue { margin-top: 3%; padding: 1em 1.2em; border-left: 2px solid var(--cyan); color: var(--muted); font-size: clamp(15px, 1.6vw, 22px); }
+    .demo-cue strong { color: var(--cyan); }
 
     .tech-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 6%; align-items: center; flex: 1; }
     .stack { display: grid; gap: 11px; }
@@ -196,6 +269,43 @@
     .close-slide .subhead { margin-top: 1.4em; }
     .ask { display: inline-flex; align-items: center; gap: .8em; margin-top: 3em; padding: .9em 1.2em; border-radius: 999px; background: var(--lime); color: var(--night); font-size: clamp(13px, 1.4vw, 20px); font-weight: 750; }
     .ask::after { content: "↗"; font-size: 1.2em; }
+
+    @keyframes route-flow { to { stroke-dashoffset: -56; } }
+    @keyframes hero-hex-glow {
+      0%, 100% { fill-opacity: .12; stroke-opacity: .4; }
+      50% { fill-opacity: .48; stroke-opacity: 1; filter: drop-shadow(0 0 8px #d3f36b); }
+    }
+    @keyframes fog-peel {
+      0%, 34% { transform: scale(1); opacity: .96; }
+      66%, 100% { transform: scale(0); opacity: 0; }
+    }
+    @keyframes zorek-flicker {
+      0%, 100% { transform: scale(1) rotate(0); }
+      25% { transform: scale(.96, 1.05) rotate(-2deg); }
+      55% { transform: scale(1.05, .96) rotate(2deg); }
+      78% { transform: scale(.98, 1.03) rotate(-1deg); }
+    }
+    @keyframes collect-ring {
+      0% { transform: scale(.25); opacity: .9; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
+    @keyframes points-float {
+      0%, 15% { transform: translate(-50%, 8px); opacity: 0; }
+      30%, 72% { transform: translate(-50%, -2px); opacity: 1; }
+      100% { transform: translate(-50%, -18px); opacity: 0; }
+    }
+    @keyframes card-arrive {
+      0%, 100% { box-shadow: 0 0 0 rgba(255, 181, 107, 0); }
+      50% { box-shadow: 0 0 24px rgba(255, 181, 107, .4); }
+    }
+    @keyframes capture-heat {
+      0%, 100% { filter: drop-shadow(0 0 1px #ff7a1a); }
+      50% { filter: drop-shadow(0 0 11px #ffb020); }
+    }
+    @keyframes spark-rise {
+      0%, 100% { transform: translateY(4px) scale(.7); opacity: .25; }
+      45% { transform: translateY(-8px) scale(1.2); opacity: 1; }
+    }
 
     .notes {
       display: none;
@@ -245,11 +355,58 @@
       .loop { grid-template-columns: repeat(2, 1fr); }
       .loop-step { min-height: 0; padding: 6%; }
       .loop-step:not(:last-child)::after { display: none; }
+      .reveal-preview { gap: .75rem; padding: .5rem; }
+      .reveal-copy span { max-width: 22em; }
       .split, .tech-layout { grid-template-columns: 1fr; gap: 4%; }
       .collection { width: 55%; margin: 0 auto; }
       .territory { min-height: 220px; transform: scale(.75); }
+      .business-flow { flex-wrap: wrap; gap: .4rem; margin-bottom: 3%; }
+      .business-flow span { padding: .45em .65em; }
+      .slide-business .value-grid { grid-template-columns: 1fr 1fr; }
+      .slide-business .value-card:last-child { grid-column: 1 / -1; }
+      .slide-business .business-flow { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: .25rem; margin-bottom: 2%; }
+      .slide-business .business-flow span { padding: .35em; border-radius: 8px; font-size: 10px; }
+      .slide-business .truth-note { font-size: 11px; }
+      .slide-loop .topline { margin-bottom: 0; }
+      .slide-loop .section-heading { margin: 3% 0 2%; }
+      .slide-loop .section-heading h2 { font-size: clamp(30px, 8vw, 36px); }
+      .slide-loop .section-heading br { display: block; }
+      .slide-loop .loop { gap: 2%; margin-top: 1%; }
+      .slide-loop .loop-step { padding: 5%; }
+      .slide-loop .micro-note { margin-top: 2%; font-size: 12px; }
+      .slide-loop .reveal-preview { gap: .6rem; margin-top: 2%; padding: .45rem; }
+      .slide-loop .reveal-copy strong { font-size: 11px; }
+      .slide-demo .section-heading { margin: 4% 0 2%; }
+      .slide-demo .section-heading h2 { font-size: clamp(32px, 8vw, 42px); }
+      .demo-steps { grid-template-columns: 1fr; gap: .6rem; margin: 4% 0; }
+      .slide-demo .demo-steps { flex: 1; grid-auto-rows: minmax(0, 1fr); }
+      .demo-step { min-height: 0; padding: 4%; }
+      .demo-step b { margin-bottom: .35em; }
+      .demo-step p { margin-top: .35em; }
+      .demo-cue { margin-top: 3%; margin-bottom: 70px; padding: .7em .9em; font-size: 14px; }
+      .slide-collection .topline { margin-bottom: 0; }
+      .slide-collection .stat { margin: .08em 0; font-size: clamp(72px, 16vw, 110px); }
+      .slide-collection h2 { font-size: clamp(30px, 8vw, 42px); }
+      .slide-collection .subhead { margin-top: .6em; font-size: clamp(16px, 4.2vw, 20px); }
+      .slide-collection .micro-note { margin-top: .55em; font-size: 12px; }
+      .slide-collection .collection { width: min(55%, 240px); gap: 5px; }
+      .slide-collection .collection-caption { font-size: 10px; }
+      .footer { display: none; }
       .notes { width: 88%; right: 6%; bottom: 12%; }
       .help { display: none; }
+    }
+
+    @media (min-width: 500px) and (max-width: 760px) {
+      .slide-collection .split { grid-template-columns: 1fr .8fr; gap: 4%; }
+      .slide-collection .collection { width: min(100%, 225px); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hero-art .route-path, .hero-art .hero-lit, .reveal-cell::after,
+      .card-tile--active, .card-tile--active::before, .card-tile--active .collect-flame,
+      .card-tile--active .collect-points, .hex--capturing, .capture-spark {
+        animation: none;
+      }
     }
 
     @media print {
@@ -269,6 +426,7 @@
       }
       .slide:last-child { page-break-after: auto; break-after: auto; }
       .controls, .help, .progress, .notes { display: none !important; }
+      .footer .page { display: block; }
       h1 { font-size: 67pt; }
       h2 { font-size: 52pt; }
       h3 { font-size: 22pt; }
@@ -304,18 +462,18 @@
             <path d="M332 290 392 255 452 290 452 360 392 395 332 360Z"/>
           </g>
           <g fill="#d3f36b" fill-opacity=".18" stroke="#d3f36b" stroke-opacity=".65" stroke-width="2">
-            <path d="M212 80 272 45 332 80 332 150 272 185 212 150Z"/>
-            <path d="M152 185 212 150 272 185 272 255 212 290 152 255Z"/>
-            <path d="M332 290 392 255 452 290 452 360 392 395 332 360Z"/>
+            <path class="hero-lit" d="M212 80 272 45 332 80 332 150 272 185 212 150Z"/>
+            <path class="hero-lit" d="M152 185 212 150 272 185 272 255 212 290 152 255Z"/>
+            <path class="hero-lit" d="M332 290 392 255 452 290 452 360 392 395 332 360Z"/>
           </g>
-          <path d="M130 320 C168 292 160 235 215 220 S272 127 306 120 S384 130 413 102" fill="none" stroke="#62d9ce" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 12"/>
+          <path class="route-path" d="M130 320 C168 292 160 235 215 220 S272 127 306 120 S384 130 413 102" fill="none" stroke="#62d9ce" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 12"/>
           <circle cx="130" cy="320" r="8" fill="#62d9ce"/>
           <circle cx="413" cy="102" r="10" fill="#d3f36b"/>
           <circle cx="413" cy="102" r="20" fill="none" stroke="#d3f36b" stroke-opacity=".55"/>
         </svg>
       </div>
-      <div class="footer"><span>Odkrywaj · zbieraj · przejmuj</span><span class="page">01 / 08</span></div>
-      <aside class="notes" hidden><b>Powiedz</b>Rozświetl Żory to mobilna gra terenowa, która zamienia prawdziwe ulice miasta w planszę. Chcemy, żeby powodem kolejnego spaceru była nie tylko trasa, ale też odkrywanie miejsc i wspólna zabawa.</aside>
+      <div class="footer"><span>Odkrywaj · zbieraj · przejmuj</span><span class="page">01 / 09</span></div>
+      <aside class="notes" hidden><b>0:00–0:40 · Otwarcie</b>Zacznij pytaniem: „Ile razy mijamy ciekawe miejsce, nie mając powodu, żeby tam skręcić?” Krótka pauza. „Rozświetl Żory zamienia prawdziwe miasto w planszę, a spacer — w odkrywanie.” Nie wchodź jeszcze w zasady.</aside>
     </section>
 
     <section class="slide" aria-label="Slajd 2">
@@ -330,11 +488,11 @@
         <article class="card"><span class="number">02</span><h3>Odkryj</h3><p>Mapa z mgłą zmienia się wraz z graczem — miasto odsłania się heks po heksie.</p></article>
         <article class="card"><span class="number">03</span><h3>Zostaw ślad</h3><p>Zdobywaj punkty, kolekcjonuj Żorki i buduj pozycję swojej gildii.</p></article>
       </div>
-      <div class="footer"><span>Nie oglądaj miasta z boku. Wejdź do gry.</span><span class="page">02 / 08</span></div>
-      <aside class="notes" hidden><b>Powiedz</b>Nie dokładamy kolejnego ekranu do codzienności — ekran ma zachęcić, by odłożyć telefon i wyjść. Rozgrywka reaguje na rzeczywistą obecność w mieście, a nie na samo klikanie w menu.</aside>
+      <div class="footer"><span>Nie oglądaj miasta z boku. Wejdź do gry.</span><span class="page">02 / 09</span></div>
+      <aside class="notes" hidden><b>0:40–1:35 · Potrzeba i obietnica</b>Nie twierdzimy, że miastu brakuje atrakcji. Pytamy, jak dać mieszkańcom nowy powód, by odkrywali miejsca i wracali na wydarzenia. Odpowiedź to prosta pętla: prawdziwa obecność daje postęp w grze, a lokalizacja staje się częścią zabawy.</aside>
     </section>
 
-    <section class="slide" aria-label="Slajd 3">
+    <section class="slide slide-loop" aria-label="Slajd 3">
       <div class="topline"><div class="brand"><span class="brand-mark"></span> Rozświetl Żory</div><span>02 · Pętla gry</span></div>
       <div class="section-heading">
         <div class="eyebrow">PROSTY POWÓD, ŻEBY IŚĆ DALEJ</div>
@@ -347,12 +505,34 @@
         <article class="loop-step"><b>04 · ZOSTAŃ</b><h3>Przejmij teren</h3><p>Zdobywaj heksy i rozwijaj wspólne terytorium gildii.</p></article>
       </div>
       <p class="micro-note">Mechanika odkrywania i punkty są powiązane z wizytą w mieście — nowa wizyta po 12 godzinach ponownie rozświetla heks.</p>
-      <div class="footer"><span>Krótka pętla gry · długie miejskie trasy</span><span class="page">03 / 08</span></div>
-      <aside class="notes" hidden><b>Powiedz</b>Rdzeń gry jest łatwy do zrozumienia: idę, odkrywam, zdobywam, przejmuję. Mgła wraca po 12 godzinach, więc ta sama okolica może dać powód do kolejnego spaceru. Eventy zwiększają nagrody w wybranych miejscach.</aside>
+      <div class="reveal-preview" role="img" aria-label="Animacja odkrywania heksów spod mgły">
+        <div class="reveal-cells" aria-hidden="true">
+          <span class="reveal-cell"></span><span class="reveal-cell"></span><span class="reveal-cell"></span><span class="reveal-cell"></span><span class="reveal-cell"></span>
+        </div>
+        <div class="reveal-copy"><strong>Mgła ustępuje. Miasto odsłania się krok po kroku.</strong><span>Wizyta rozświetla heks, a krótki błysk potwierdza postęp.</span></div>
+      </div>
+      <div class="footer"><span>Krótka pętla gry · długie miejskie trasy</span><span class="page">03 / 09</span></div>
+      <aside class="notes" hidden><b>1:35–2:35 · Pętla gry</b>Przeprowadź jury przez cztery kroki: idź, odkryj, zdobądź, przejmij. Nowa wizyta po 12 godzinach ponownie rozświetla heks; event może zwielokrotnić nagrodę. Podkreśl, że ekran pokazuje skutek ruchu, nie zastępuje spaceru. Zapowiedz: „Pokażemy teraz tę reakcję w działającej aplikacji.”</aside>
     </section>
 
-    <section class="slide" aria-label="Slajd 4">
-      <div class="topline"><div class="brand"><span class="brand-mark"></span> Rozświetl Żory</div><span>03 · Lokalna tożsamość</span></div>
+    <section class="slide slide-demo" aria-label="Slajd 4">
+      <div class="topline"><div class="brand"><span class="brand-mark"></span> Rozświetl Żory</div><span>03 · Demo na żywo</span></div>
+      <div class="section-heading">
+        <div class="eyebrow">ZOBACZMY GRĘ W RUCHU · 2 MIN</div>
+        <h2>Jeden krok.<br><span class="accent">Widoczna zmiana.</span></h2>
+      </div>
+      <div class="demo-steps">
+        <article class="demo-step"><b>01 · RUCH</b><h3>GPS lub strzałki</h3><p>Gracz wchodzi do kolejnego miejskiego heksa.</p></article>
+        <article class="demo-step"><b>02 · ODKRYCIE</b><h3>Mgła ustępuje</h3><p>Mapa natychmiast pokazuje miejsce wizyty.</p></article>
+        <article class="demo-step"><b>03 · POSTĘP</b><h3>Punkty i cel</h3><p>Punkty za odkrycie; Żorki i heksy dają kolejne cele.</p></article>
+      </div>
+      <div class="demo-cue"><strong>Na żywo:</strong> mapa → ruch → odsłonięty heks → reakcja gry.</div>
+      <div class="footer"><span>To nie makieta — sprawdźmy jedną wizytę.</span><span class="page">04 / 09</span></div>
+      <aside class="notes" hidden><b>2:35–4:35 · Demo na żywo</b>Przed prezentacją uruchom lokalną aplikację z symulatorem i zaloguj przygotowane konto. Przełącz okno: pokaż mapę, krótko porusz się strzałkami, zatrzymaj się na zmianie mgły i punktów. Jeśli stan konta pozwala, pokaż marker Żorka albo przejęcie; nie trać czasu na rejestrację ani szukanie heksa. Po 1:45 wróć do slajdów. Gdy demo zawiedzie, powiedz krótko, co miało się wydarzyć, i przejdź dalej — bez debugowania na scenie.</aside>
+    </section>
+
+    <section class="slide slide-collection" aria-label="Slajd 5">
+      <div class="topline"><div class="brand"><span class="brand-mark"></span> Rozświetl Żory</div><span>04 · Lokalna tożsamość</span></div>
       <div class="split">
         <div>
           <div class="eyebrow">ŻORY SĄ BOHATEREM GRY</div>
@@ -362,18 +542,26 @@
           <p class="micro-note">Pierwszy odbiór dodaje kartę do kolekcji; Żorka można ponownie odwiedzić po 12 godzinach.</p>
         </div>
         <div class="collection" aria-label="Ilustracja kolekcji kart Żorków">
+          <div class="card-tile card-tile--active">
+            <svg class="collect-flame" viewBox="0 0 36 44" aria-hidden="true">
+              <path fill="#ff7a1a" d="M18 1.5C21 9 31.5 15 31.5 28.5C31.5 37 25.5 43 18 43C10.5 43 4.5 37 4.5 28.5C4.5 21 9 16.5 11.5 9.5C13.5 14 15.5 15 18 1.5Z"/>
+              <path fill="#ffb020" d="M18 12C20.5 18 27 22 27 30.5C27 36.5 23 40.5 18 40.5C13 40.5 9 36.5 9 30.5C9 25 12.5 22 14 18C15.5 20.5 17 19 18 12Z"/>
+              <path fill="#fff3b0" d="M18 22C20 26 23.5 28.5 23.5 33C23.5 36.5 21 39 18 39C15 39 12.5 36.5 12.5 33C12.5 28.5 16 26 18 22Z"/>
+            </svg>
+            <b class="collect-points">+50 pkt</b>
+          </div><div class="card-tile"><span></span></div><div class="card-tile"><span></span></div><div class="card-tile"><span></span></div>
           <div class="card-tile"><span></span></div><div class="card-tile"><span></span></div><div class="card-tile"><span></span></div><div class="card-tile"><span></span></div>
           <div class="card-tile"><span></span></div><div class="card-tile"><span></span></div><div class="card-tile"><span></span></div><div class="card-tile"><span></span></div>
           <div class="card-tile"><span></span></div><div class="card-tile"><span></span></div><div class="card-tile"><span></span></div><div class="card-tile"><span></span></div>
-          <div class="card-tile"><span></span></div><div class="card-tile"><span></span></div><div class="card-tile"><span></span></div><div class="card-tile"><span></span></div>
+          <div class="collection-caption">Odbiór Żorka: płomień, błysk i +50 pkt</div>
         </div>
       </div>
-      <div class="footer"><span>Lokalny szlak staje się kolekcją, a kolekcja — celem.</span><span class="page">04 / 08</span></div>
-      <aside class="notes" hidden><b>Powiedz</b>Naszym wyróżnikiem nie jest sama mapa ani punkty, tylko lokalny kontekst. Żorki osadzają grę w Żorach: odwiedzanie miejsc łączy się z kolekcjonowaniem 32 postaci. To naturalny sposób, żeby poznawać miasto przez jego własne symbole.</aside>
+      <div class="footer"><span>Lokalny szlak staje się kolekcją, a kolekcja — celem.</span><span class="page">05 / 09</span></div>
+      <aside class="notes" hidden><b>4:35–5:30 · Lokalna tożsamość</b>Pokaż płomień i +50 pkt. 32 Żorki wiążą kolekcjonowanie z konkretnymi miejscami w Żorach — to element, którego nie da się po prostu przenieść do dowolnego miasta bez zmiany treści. Nie rozwijaj wszystkich postaci; podkreśl lokalny charakter i powód do powrotu.</aside>
     </section>
 
-    <section class="slide" aria-label="Slajd 5">
-      <div class="topline"><div class="brand"><span class="brand-mark"></span> Rozświetl Żory</div><span>04 · Społeczność</span></div>
+    <section class="slide" aria-label="Slajd 6">
+      <div class="topline"><div class="brand"><span class="brand-mark"></span> Rozświetl Żory</div><span>05 · Społeczność</span></div>
       <div class="split">
         <div>
           <div class="eyebrow">NIE GRASZ SAM</div>
@@ -383,7 +571,7 @@
         </div>
         <div class="territory" aria-label="Schemat terytoriów gildii na mapie heksów">
           <div class="hex-grid">
-            <span class="hex">R</span><span class="hex">R</span><span class="hex">·</span><span class="hex">B</span><span class="hex">B</span>
+            <span class="hex hex--capturing">R<span class="capture-spark" aria-hidden="true">✦</span></span><span class="hex">R</span><span class="hex">·</span><span class="hex">B</span><span class="hex">B</span>
             <span class="hex">R</span><span class="hex">R</span><span class="hex">·</span><span class="hex">B</span><span class="hex">B</span>
             <span class="hex">·</span><span class="hex">R</span><span class="hex">·</span><span class="hex">B</span><span class="hex">·</span>
             <span class="hex">·</span><span class="hex">·</span><span class="hex">·</span><span class="hex">·</span><span class="hex">·</span>
@@ -391,28 +579,31 @@
           <div class="territory-label"><span class="pink">●</span> rywalizacja &nbsp; <span class="cyan">●</span> gildie</div>
         </div>
       </div>
-      <div class="footer"><span>Wspólna mapa · wspólny cel · przyjazna rywalizacja</span><span class="page">05 / 08</span></div>
-      <aside class="notes" hidden><b>Powiedz</b>Gra zyskuje, gdy dołączają znajomi. Gildie kontrolują terytorium swoich członków, a rywalizacja nie jest abstrakcyjnym wynikiem — dzieje się w konkretnym miejscu, na mapie miasta.</aside>
+      <div class="footer"><span>Wspólna mapa · wspólny cel · przyjazna rywalizacja</span><span class="page">06 / 09</span></div>
+      <aside class="notes" hidden><b>5:30–6:25 · Wspólna gra</b>Wytłumacz różnicę między zwykłym rankingiem a terytorium: gildia buduje wspólny obszar, a rywalizacja wiąże się z konkretnymi heksami. To daje powód, by zaprosić znajomych i wrócić do gry. Nie obiecuj, że społeczność już istnieje — pokazujemy działającą mechanikę, którą trzeba sprawdzić w pilotażu.</aside>
     </section>
 
-    <section class="slide" aria-label="Slajd 6">
-      <div class="topline"><div class="brand"><span class="brand-mark"></span> Rozświetl Żory</div><span>05 · Wartość dla miasta</span></div>
+    <section class="slide slide-business" aria-label="Slajd 7">
+      <div class="topline"><div class="brand"><span class="brand-mark"></span> Rozświetl Żory</div><span>06 · Wartość dla miasta</span></div>
       <div class="section-heading">
         <div class="eyebrow">JEDNA GRA · KILKA KORZYŚCI</div>
         <h2>Więcej niż punkty<br><span class="accent">na mapie.</span></h2>
       </div>
       <div class="value-grid">
         <article class="value-card"><div class="tag">Dla mieszkańców</div><h3>Powód, by wyjść</h3><p>Ruch, odkrywanie lokalnych miejsc i wspólna zabawa ze znajomymi.</p></article>
-        <article class="value-card"><div class="tag">Dla miasta</div><h3>Nowy kanał dotarcia</h3><p>Mechanika eventów może w przyszłości wspierać miejskie inicjatywy i kierować graczy w wybrane miejsca.</p></article>
-        <article class="value-card"><div class="tag">Dla partnerów</div><h3>Lokalna współpraca</h3><p>Możliwy kierunek: czasowe kampanie i wydarzenia tworzone wspólnie z lokalnymi organizatorami.</p></article>
+        <article class="value-card"><div class="tag">Dla lokalnych firm</div><h3>Event, który przyciąga</h3><p>W pełnej wersji firma będzie mogła wykupić organizację wydarzenia promowanego w grze i zaprosić graczy do lokalu lub na miejsce wydarzenia.</p></article>
+        <article class="value-card"><div class="tag">Dla miasta</div><h3>Żywsze miejsca</h3><p>Miasto i organizatorzy mogą kierować uwagę mieszkańców na wybrane lokalizacje, inicjatywy i terminy.</p></article>
       </div>
-      <div class="truth-note">MVP ma eventy jako mechanikę rozgrywki. Panel do samodzielnego tworzenia kampanii przez miasto lub firmy to potencjał dalszego rozwoju.</div>
-      <div class="footer"><span>Gra łączy ludzi z miejscami — i może łączyć miejsca z wydarzeniami.</span><span class="page">06 / 08</span></div>
-      <aside class="notes" hidden><b>Powiedz</b>Dla mieszkańca wartością jest aktywność i poznawanie Żor. Dla miasta i lokalnych organizatorów widzimy potencjał w kierowaniu uwagi na wydarzenia i miejsca. Ważne: w obecnym MVP eventy są częścią gry; narzędzie do tworzenia kampanii partnerskich jest pomysłem na następny etap, nie gotową funkcją.</aside>
+      <div class="business-flow" aria-label="Model wydarzenia partnerskiego">
+        <span>Firma finansuje event</span><b aria-hidden="true">→</b><span>Event pojawia się w grze</span><b aria-hidden="true">→</b><span>Gracze odwiedzają miejsce</span>
+      </div>
+      <div class="truth-note"><strong>Plan pełnej wersji, nie funkcja MVP:</strong> płatne wydarzenia partnerskie i ich obsługa. Obecne MVP ma eventy jako mechanikę gry; pilotaż powinien sprawdzić, czy partnerzy i gracze chcą z tego korzystać.</div>
+      <div class="footer"><span>Gra łączy ludzi z miejscami — i może łączyć miejsca z wydarzeniami.</span><span class="page">07 / 09</span></div>
+      <aside class="notes" hidden><b>6:25–7:50 · Wartość i model biznesowy</b>Rozdziel trzy wartości: mieszkańcy dostają aktywność i odkrywanie; miasto — narzędzie do kierowania uwagi; lokalny biznes — możliwość wykupienia organizacji wydarzenia promowanego w grze. To plan pełnej wersji, nie funkcja MVP. Nie podawaj niepotwierdzonych przychodów ani skuteczności. Zamiast tego pokaż, co pilotaż ma zweryfikować: czy partner zapłaci i czy gracze faktycznie odwiedzą miejsce.</aside>
     </section>
 
-    <section class="slide" aria-label="Slajd 7">
-      <div class="topline"><div class="brand"><span class="brand-mark"></span> Rozświetl Żory</div><span>06 · Działające MVP</span></div>
+    <section class="slide" aria-label="Slajd 8">
+      <div class="topline"><div class="brand"><span class="brand-mark"></span> Rozświetl Żory</div><span>07 · Działające MVP</span></div>
       <div class="tech-layout">
         <div>
           <div class="eyebrow">POMYSŁ ZAMIENIONY W PRODUKT</div>
@@ -424,30 +615,30 @@
           <div class="stack-row"><i></i><b>Przeglądarka</b><span>React · TypeScript · mapa</span></div>
           <div class="stack-row"><i></i><b>Silnik gry</b><span>Spring Boot · API · reguły</span></div>
           <div class="stack-row"><i></i><b>Stan świata</b><span>PostgreSQL · dane miasta</span></div>
-          <p class="micro-note">Prawdziwy GPS lub wbudowana symulacja lokalizacji do demonstracji.</p>
+          <p class="micro-note">Mgła ustępuje, Żorek migocze, a przejęcie rozbłyska żarem i iskrami.</p>
         </div>
       </div>
-      <div class="footer"><span>Działające MVP, gotowe do pokazania i dalszego rozwijania.</span><span class="page">07 / 08</span></div>
-      <aside class="notes" hidden><b>Powiedz</b>To nie jest wyłącznie makieta: projekt ma frontend, backend, bazę i działającą pętlę gry. Do pokazu można użyć GPS albo symulatora, więc mechanikę da się zaprezentować także bez przemierzania miasta w trakcie pitchu. Od początku ograniczamy przesyłane dane lokalizacyjne do identyfikatora heksa.</aside>
+      <div class="footer"><span>Działające MVP, gotowe do pokazania i dalszego rozwijania.</span><span class="page">08 / 09</span></div>
+      <aside class="notes" hidden><b>7:50–8:50 · Technologia i zaufanie</b>Podkreśl, że to działające full stack MVP: frontend React/TypeScript, backend Spring Boot, PostgreSQL, mapa i H3. Wyróżnij konkretną decyzję prywatności: API dostaje identyfikator heksa i dokładność, nie surowe współrzędne GPS. Nie wyliczaj bibliotek — pokaż, że technologia służy pętli gry i można ją rozwijać.</aside>
     </section>
 
-    <section class="slide close-slide" aria-label="Slajd 8">
-      <div class="topline"><div class="brand"><span class="brand-mark"></span> Rozświetl Żory</div><span>07 · Następny krok</span></div>
+    <section class="slide close-slide" aria-label="Slajd 9">
+      <div class="topline"><div class="brand"><span class="brand-mark"></span> Rozświetl Żory</div><span>08 · Następny krok</span></div>
       <div class="hero">
         <div class="eyebrow">WIĘCEJ RUCHU. WIĘCEJ ODKRYWANIA.</div>
         <h2>Rozświetlmy<br><span class="accent">Żory razem.</span></h2>
-        <p class="subhead">Zacznijmy od miejskiego pilotażu i sprawdźmy, dokąd zaprowadzi nas wspólna gra.</p>
-        <div class="ask">Odkrywaj · zbieraj · przejmuj</div>
+        <p class="subhead">Uruchommy pilotaż z miastem i lokalnymi firmami. Sprawdźmy, czy gra przyciąga ludzi do miejsc i wydarzeń.</p>
+        <div class="ask">Przetestujmy to w Żorach</div>
       </div>
-      <div class="footer"><span>Dziękujemy</span><span class="page">08 / 08</span></div>
-      <aside class="notes" hidden><b>Powiedz</b>Nasza prośba jest prosta: dajmy tej idei szansę w realnym mieście. Zacznijmy od pilotażu, poznajmy reakcję mieszkańców i razem wybierzmy miejsca oraz wydarzenia, które warto rozświetlić.</aside>
+      <div class="footer"><span>Dziękujemy</span><span class="page">09 / 09</span></div>
+      <aside class="notes" hidden><b>8:50–10:00 · Konkretna prośba</b>Zamknij jednym zdaniem: „Szukamy partnerów do krótkiego pilotażu w Żorach — wybierzmy miejsce, wydarzenie i wspólnie sprawdźmy, czy gra przyciąga ludzi.” Wymień mierniki: odwiedziny, powroty i gotowość lokalnych firm do zapłaty. Zakończ pitch o 10:00; pytania zostaw na osobny czas Q&amp;A.</aside>
     </section>
   </main>
 
   <div class="help">← → następny slajd · F pełny ekran · N notatki · P drukuj / PDF</div>
   <nav class="controls" aria-label="Sterowanie prezentacją">
     <button id="prev" aria-label="Poprzedni slajd">←</button>
-    <span class="counter" id="counter">01 / 08</span>
+    <span class="counter" id="counter">01 / 09</span>
     <button id="next" aria-label="Następny slajd">→</button>
   </nav>
   <script>
