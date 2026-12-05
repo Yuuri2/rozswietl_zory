@@ -3,7 +3,7 @@
 # Testy backendu (Testcontainers) nie działają w budowie obrazu: uruchamia je scripts/verify.sh przed buildem.
 
 # 1. Frontend: testy jednostkowe i build
-FROM node:22-alpine AS frontend
+FROM node:25-alpine AS frontend
 WORKDIR /app/frontend
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
