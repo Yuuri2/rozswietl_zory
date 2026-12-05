@@ -80,7 +80,7 @@ $env:VITE_DEMO_LOCATION = '1'; npm run dev
 ```
 W Bash użyj `VITE_DEMO_LOCATION=1 npm run dev`.
 W buildzie demo symulacja jest aktywna domyślnie, więc przeglądarka nie pyta o GPS. Zarejestruj gracza, steruj
-pozycją strzałkami, a suwakiem ustaw prędkość 1–30 km/h (domyślnie 5 km/h). Znacznik startuje w centrum mapy
+pozycją strzałkami, a suwakiem ustaw prędkość 1–50 km/h (domyślnie 50 km/h). Znacznik startuje w centrum mapy
 i zatrzymuje się na granicy siatki Żor. Panel pozwala przełączyć się na prawdziwy GPS; ponowne wybranie symulacji
 wznawia jej ostatnią pozycję. Strzałki nie sterują symulatorem, gdy fokus jest na kontrolce formularza.
 

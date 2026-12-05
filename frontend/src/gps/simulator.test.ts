@@ -99,9 +99,9 @@ describe('demo location simulator', () => {
     }
 
     const distanceAt1Kmh = moveDistanceAtSpeed(1)
-    const distanceAt30Kmh = moveDistanceAtSpeed(30)
+    const distanceAt50Kmh = moveDistanceAtSpeed(50)
     expect(distanceAt1Kmh).toBeGreaterThan(0)
-    expect(distanceAt30Kmh / distanceAt1Kmh).toBeCloseTo(30, 0)
+    expect(distanceAt50Kmh / distanceAt1Kmh).toBeCloseTo(50, 0)
   })
 
   it('clamps a step to the last position inside the supplied city grid', () => {

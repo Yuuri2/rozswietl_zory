@@ -80,8 +80,35 @@ Domyślnie aplikacja używa GPS przeglądarki. Aby rozpocząć od symulowanej po
 VITE_DEMO_LOCATION=1 ./scripts/dev.sh --open
 ```
 
-Po rejestracji steruj ruchem **strzałkami** i ustaw prędkość suwakiem (1–30 km/h). Symulator pozostaje w granicach
+Po rejestracji steruj ruchem **strzałkami** i ustaw prędkość suwakiem (1–50 km/h, domyślnie 50). Symulator pozostaje w granicach
 siatki Żor. Panel w grze pozwala przełączyć się między symulacją a prawdziwym GPS.
+
+Do pokazu pełnej rozgrywki bez wychodzenia uruchom backend i frontend w osobnych terminalach. Ten wariant korzysta
+z prawdziwego lokalnego API i bazy, nie z przykładowych odpowiedzi mock. Używa portów 8081 i 5174, aby nie kolidować
+z innymi lokalnymi usługami:
+
+```bash
+docker compose -f docker-compose.dev.yml up -d --wait db
+```
+
+Terminal 1 — backend:
+
+```bash
+cd backend
+./gradlew --no-daemon --console=plain bootRun --args='--server.port=8081'
+```
+
+Terminal 2 — frontend z symulatorem:
+
+```bash
+cd frontend
+VITE_DEMO_LOCATION=1 VITE_API_MOCK=0 VITE_API_TARGET=http://127.0.0.1:8081 \
+  npx -y node@22 "$(command -v npm)" run dev -- --host 127.0.0.1 --port 5174 --strictPort
+```
+
+Otwórz **http://127.0.0.1:5174**, załóż lokalnego gracza, kliknij mapę i poruszaj się strzałkami. Punkty, mgła,
+przejmowanie heksów, Żorki, gildie i ranking korzystają wtedy z normalnego backendu; stan demo zapisuje się w lokalnej
+bazie deweloperskiej.
 
 ## Testy
 

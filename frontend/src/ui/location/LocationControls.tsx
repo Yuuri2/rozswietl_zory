@@ -39,7 +39,7 @@ export function LocationControls() {
         id="demo-location-speed"
         type="range"
         min={1}
-        max={30}
+        max={50}
         step={1}
         value={location.speedKmh}
         disabled={!simulationActive}

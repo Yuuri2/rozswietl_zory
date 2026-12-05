@@ -5,7 +5,7 @@ const DISABLED_LOCATION: LocationContextValue = {
   demoEnabled: false,
   mode: 'gps',
   setMode: () => {},
-  speedKmh: 5,
+  speedKmh: 50,
   setSpeedKmh: () => {},
   status: 'pending',
   reading: null,
