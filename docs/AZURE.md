@@ -24,6 +24,21 @@ Region `polandcentral`. Gdy któryś zasób zwróci „location not available”
 | S1, S2 | 8: redeploy po każdym scaleniu | ~5 min |
 | S3 | 9–10: zamrożenie wersji, kod QR, próba na telefonie | ~15 min |
 
+## Szybka ścieżka: skrypty `infra/azure/` (zalecane)
+Skrypty wykonują kroki niżej. Uruchamia je człowiek po `az login` z katalogu głównego repo:
+```bash
+az login && az account set --subscription "<nazwa-lub-id>"
+export SUFFIX=4821                 # tylko za pierwszym razem; zapisuje się w ~/.rozswietl-azure
+./infra/azure/setup.sh             # kroki 0–6, idempotentnie (ponowne uruchomienie pomija istniejące zasoby), ~20 min
+./infra/azure/deploy.sh            # kroki 7–8: az acr build z HEAD, update, czeka na 200 → „DEPLOY OK”
+./infra/azure/qr.sh                # krok 9: kod QR z adresem (wymaga qrencode)
+```
+- Hasło bazy: `~/.rozswietl-pg` (generowane raz, `chmod 600`, poza repo, skrypty go nie wypisują).
+- Region: domyślnie `polandcentral`; inny: `LOC=germanywestcentral ./infra/azure/setup.sh`.
+- `deploy.sh` odmawia przy niezacommitowanych zmianach (`--allow-dirty` wymusza; tag z sufiksem `-dirty`).
+- Przy błędzie `deploy.sh` wypisuje ostatnie 60 linii logów aplikacji.
+- Wynik zapisz w `docs/status/AZURE.md` (bez sekretów).
+
 ## Krok 0. Przygotowanie (raz)
 ```bash
 az login

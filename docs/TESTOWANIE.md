@@ -19,7 +19,7 @@ Po „GOTOWE” otwórz http://localhost:5173 i ustaw pozycję GPS (krok 3, Fire
 ## 1. Testy automatyczne (ok. 2 min)
 ```bash
 cd backend && ./gradlew test            # oczekiwane: BUILD SUCCESSFUL, 90 testów w 14 klasach
-cd frontend && npx vitest run           # oczekiwane: Test Files 17 passed, Tests 87 passed
+cd frontend && npx vitest run           # oczekiwane: Test Files 19 passed, Tests 97 passed
 cd frontend && npx tsc -b               # typy bez błędów
 ./scripts/test-owner-hook.sh            # oczekiwane: OWNER HOOK OK
 ```
@@ -85,6 +85,19 @@ Najlepiej w osobnym profilu (`firefox -P`), bo ustawienia działają dla wszystk
 6. Po testach przywróć te 3 ustawienia przyciskiem „Resetuj” (strzałka) w `about:config`.
 
 Lista testów manualnych na telefonie: `docs/SPEC.md`, „Testy manualne”.
+
+## 3a. Test E2E (Playwright, ok. 15 s)
+Jednorazowo: `cd e2e && npm install && npx playwright install chromium` (Chromium ~125 MB w `~/.cache/ms-playwright`).
+```bash
+./scripts/dev.sh                          # w osobnym terminalu, czekaj na „GOTOWE”
+cd e2e && npx playwright test             # oczekiwane: 2 passed
+E2E_BASE_URL=http://localhost:18080 npx playwright test   # to samo na kontenerze z kroku 4
+```
+- Pętla gry na emulowanym telefonie (Pixel 7) z udawanym GPS: nick → odkrycie +10 → przejęcie → heks Żorka +10 →
+  „Odbierz” +50 i cooldown → Kolekcja 1 / 32 → ulepszenie Przychodu (koszt 50, 7,5 pkt/h).
+- Brak zgody na lokalizację → baner z instrukcją; konto zostaje po odświeżeniu.
+- Test sam wybiera wolny heks i Żorka z bieżącego stanu bazy (baza dev jest trwała) i tworzy graczy `e2e…`.
+- Raport po błędzie: `npx playwright show-report` (zrzut ekranu i trace).
 
 ## 4. Obraz produkcyjny (jak na Azure)
 ```bash

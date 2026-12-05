@@ -65,10 +65,17 @@ $ npx tsc -b && npx vite build --outDir <scratchpad>
 - Poprawki po teście ręcznym (sesja główna): znacznik gracza z kręgiem dokładności (`map/PlayerMarker.tsx`,
   pole `position` w kontrakcie `GameState`), mapa ograniczona do siatki heksów (`map/MapBounds.tsx`, `geo.hexesBounds`).
   Wynik: `npx vitest run` → 18 plików, 95 testów.
-- Zostaje: ręczna pętla w Chrome (DevTools → Sensors), `docs/TESTOWANIE.md` krok 3. Stretch: E2E Playwright.
+- Ręczna pętla w przeglądarce (`docs/TESTOWANIE.md` krok 3) potwierdzona przez człowieka (2026-12-05).
+
+### C4 stretch — E2E Playwright (sesja główna, 2026-12-05) — ZIELONO
+- `e2e/` (`playwright.config.ts`, `game.spec.ts`, `fixtures/api.ts`): pętla gry i baner braku zgody (R3, R6, R8, R10, R12, R19–R21).
+- Poprawka znaleziona przy E2E: odkryty, wolny heks nie miał klikalnego kształtu, więc nie dało się otworzyć panelu i go
+  przejąć. `map/HexClickSelect.tsx`: kliknięcie w mapę wybiera heks pod kursorem (+ test). Bez poprawki E2E pada.
+- Wynik: `cd e2e && npx playwright test` → 2 passed; `--repeat-each=3` → 6 passed; `cd frontend && npx vitest run` → 19 plików, 97 testów.
+- Commit: `[E2E] Playwright: pętla gry; wybór heksa kliknięciem w mapę`
 
 ## Bieżący etap
-C4 — kod zrobiony, czeka na ręczną pętlę w przeglądarce (człowiek).
+C4 i E2E zrobione. Dalej (sesja główna): skrypty i wdrożenie Azure (S3).
 
 ## Blokady
 brak

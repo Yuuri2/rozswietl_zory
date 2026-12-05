@@ -34,7 +34,7 @@ Zmiana kontraktu: prośba w `docs/requests/<OD>-do-MAIN-<nr>.md` z gotowym diffe
 | `POST /api/hexes/{hex}/attack` | `{points}` | `AttackResult`; `409 SHIELDED/SAME_GUILD/NOT_ENOUGH_POINTS/LIMIT_REACHED`, `403 NOT_PRESENT` | `attack.json` | A |
 | `DELETE /api/hexes/{hex}` | — | `204`; `403 NOT_OWNER` | — | A |
 | `GET /api/guilds/mine` | — | `Guild` albo `404 NOT_FOUND` | `guild.json` | C |
-| `POST /api/guilds` | `{name}` | `201 Guild`; `409 NAME_TAKEN`, `409 ALREADY_IN_GUILD`, `400 INVALID` | `guild.json` | C |
+| `POST /api/guilds` | `{name}` | `201 Guild`; `409 NAME_TAKEN`, `409 ALREADY_IN_GUILD`, `409 LIMIT_REACHED` (brak wolnego koloru), `400 INVALID` | `guild.json` | C |
 | `POST /api/guilds/join` | `{code}` | `Guild`; `409 GUILD_FULL`, `409 ALREADY_IN_GUILD`, `404 NOT_FOUND` | `guild.json` | C |
 | `POST /api/guilds/leave` | — | `204` | — | C |
 | `GET /api/ranking` | — | `Ranking` | `ranking.json` | C |

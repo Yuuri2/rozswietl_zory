@@ -21,6 +21,7 @@ const mapMock = vi.hoisted(() => ({
 
 vi.mock('react-leaflet', () => ({
   useMap: () => mapMock,
+  useMapEvents: vi.fn(),
   Circle: ({ center, radius }: { center: [number, number]; radius: number }) => (
     <div data-testid="accuracy-circle" data-center={JSON.stringify(center)} data-radius={radius} />
   ),

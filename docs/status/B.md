@@ -36,11 +36,10 @@
 - Audyt test-engineera znalazł błąd powtarzania wizyt po 60 s i brak obsługi sesji po 401; oba zostały naprawione i pokryte testami.
 
 ## Bieżący etap
-B1–B4 zakończone. Oczekiwanie na integrację C4 i rozwiązanie prośby B→C; moduły B nie są jeszcze podpięte w `App.tsx` (własność C).
+B1–B4 zakończone. Moduły B podpięte w `App.tsx` w C4 (sesja główna, 2026-12-05).
 
 ## Blokady
-- Integracja modułów B w `App.tsx` należy do C4.
-- Prośba `B-do-C-01.md` o wysokość mapy pozostaje otwarta.
+brak (prośba `B-do-C-01.md` zrobiona w C4)
 
 ## Wysłane prośby
 - `B-do-C-01.md` — wysokość mapy dla `GameMap` (`frontend/src/styles/app.css`).
