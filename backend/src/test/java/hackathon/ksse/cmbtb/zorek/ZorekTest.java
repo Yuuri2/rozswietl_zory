@@ -90,9 +90,9 @@ class ZorekTest {
 				.andExpect(jsonPath("$.points").value(50))
 				.andExpect(jsonPath("$.balance").value(60))
 				.andExpect(jsonPath("$.firstTime").value(true))
-				.andExpect(jsonPath("$.nextAt").value(firstCollectedAt.plus(Duration.ofHours(4)).toString()));
+				.andExpect(jsonPath("$.nextAt").value(firstCollectedAt.plus(Duration.ofHours(12)).toString()));
 
-		clock.advance(Duration.ofHours(3).plusMinutes(59));
+		clock.advance(Duration.ofHours(11).plusMinutes(59));
 		postVisit(token, zorek.hex()).andExpect(status().isOk());
 		collect(token, zorek.id())
 				.andExpect(status().isConflict())
@@ -100,7 +100,7 @@ class ZorekTest {
 
 		clock.advance(Duration.ofMinutes(1));
 		postVisit(token, zorek.hex()).andExpect(status().isOk());
-		Instant secondNextAt = clock.instant().plus(Duration.ofHours(4));
+		Instant secondNextAt = clock.instant().plus(Duration.ofHours(12));
 		collect(token, zorek.id())
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.points").value(50))

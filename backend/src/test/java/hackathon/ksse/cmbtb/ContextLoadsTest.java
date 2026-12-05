@@ -54,7 +54,7 @@ class ContextLoadsTest {
 		assertThat(game.events().durationMinutes()).isEqualTo(60);
 		assertThat(game.events().bonusFactor()).isEqualTo(20);
 		assertThat(game.zorek().points()).isEqualTo(50);
-		assertThat(game.zorek().cooldownHours()).isEqualTo(4);
+		assertThat(game.zorek().cooldownHours()).isEqualTo(12);
 		assertThat(game.hex().maxPerPlayer()).isEqualTo(5);
 		assertThat(game.hex().baseIncome()).isEqualTo(5.0);
 		assertThat(game.hex().decayPerDay()).isEqualTo(0.05);

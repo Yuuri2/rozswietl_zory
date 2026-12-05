@@ -52,9 +52,6 @@ public class HexService {
 	@Transactional
 	public OwnedHex claim(CurrentPlayer player, String hex) {
 		requireCityHex(hex);
-		if (isZorekHex(hex)) {
-			throw ApiException.conflict(ErrorCode.ZOREK_HEX, "Nie można przejąć heksu Żorka");
-		}
 		incomeSettler.settleAll();
 		lockPlayer(player.id());
 		Instant now = clock.instant();
@@ -115,9 +112,6 @@ public class HexService {
 	@Transactional
 	public AttackResult attack(CurrentPlayer player, String hex, AttackRequest request) {
 		requireCityHex(hex);
-		if (isZorekHex(hex)) {
-			throw ApiException.conflict(ErrorCode.ZOREK_HEX, "Nie można zaatakować heksu Żorka");
-		}
 		incomeSettler.settleAll();
 		lockPlayer(player.id());
 		Instant now = clock.instant();
@@ -261,10 +255,6 @@ public class HexService {
 		if (!gameData.containsHex(hex)) {
 			throw ApiException.badRequest(ErrorCode.NOT_IN_CITY, "Heks nie należy do siatki Żor");
 		}
-	}
-
-	private boolean isZorekHex(String hex) {
-		return gameData.zorki().stream().anyMatch(zorek -> zorek.hex().equals(hex));
 	}
 
 	private void lockPlayer(UUID playerId) {

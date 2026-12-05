@@ -41,16 +41,26 @@ export function HexPanel({ hex, game, actions, onClose }: HexPanelProps) {
     }
   }
 
+  // Heks Żorka da się przejąć jak każdy inny; odbiór Żorka jest niezależny od właściciela (R8, R10).
   let body: ReactNode
   if (!me) body = <p>{t.common.loading}</p>
-  else if (zorki.length > 0)
-    body = <ZorekSection zorki={zorki} me={me} present={present} now={now} busy={busy} run={run} actions={actions} />
-  else if (owned) body = <OwnSection owned={owned} me={me} busy={busy} run={run} actions={actions} />
-  else if (territory)
+  else {
+    let hexSection: ReactNode
+    if (owned) hexSection = <OwnSection owned={owned} me={me} busy={busy} run={run} actions={actions} />
+    else if (territory)
+      hexSection = (
+        <ForeignSection territory={territory} me={me} present={present} now={now} busy={busy} run={run} actions={actions} />
+      )
+    else hexSection = <FreeSection hex={hex} me={me} present={present} busy={busy} run={run} actions={actions} />
     body = (
-      <ForeignSection territory={territory} me={me} present={present} now={now} busy={busy} run={run} actions={actions} />
+      <>
+        {zorki.length > 0 && (
+          <ZorekSection zorki={zorki} me={me} present={present} now={now} busy={busy} run={run} actions={actions} />
+        )}
+        {hexSection}
+      </>
     )
-  else body = <FreeSection hex={hex} me={me} present={present} busy={busy} run={run} actions={actions} />
+  }
 
   return (
     <aside className="hex-panel" aria-label={t.hex.title}>

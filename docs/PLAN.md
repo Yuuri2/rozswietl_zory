@@ -96,7 +96,7 @@ Zmianę zgłasza się w `docs/requests/` (niżej). Wykonuje ją sesja główna a
    | `GET /api/ranking` | — | `{players: [{nick, total, guildName}], guilds: [{name, color, hexCount, total}]}` | C |
 
    Kody błędów: `NOT_PRESENT`, `LIMIT_REACHED`, `NOT_ENOUGH_POINTS`, `SHIELDED`, `SAME_GUILD`, `PATH_LOCKED`,
-   `MAX_LEVEL`, `COOLDOWN`, `NOT_FREE`, `ZOREK_HEX`, `NOT_OWNER`, `NOT_IN_CITY`, `NICK_TAKEN`, `NAME_TAKEN`,
+   `MAX_LEVEL`, `COOLDOWN`, `NOT_FREE`, `NOT_OWNER`, `NOT_IN_CITY`, `NICK_TAKEN`, `NAME_TAKEN`,
    `GUILD_FULL`, `ALREADY_IN_GUILD`, `INVALID`.
 3. **Typy** (`frontend/src/contracts/types.ts` i rekordy Java):
    - `Me { id, nick, balance, total, guild: GuildRef|null, hexes: OwnedHex[], collection: Record<zorekId, string /*ISO*/>, cooldowns: Record<zorekId, string /*ISO*/> }`;
@@ -120,7 +120,7 @@ Zmianę zgłasza się w `docs/requests/` (niżej). Wykonuje ją sesja główna a
    Kolejne migracje: A → `V1_1NN__opis.sql`, C → `V1_2NN__opis.sql`, `spring.flyway.out-of-order=true`.
 5. **Konfiguracja `game.*`** w `application.yaml` (Etap 0, wartości z SPEC R26), np. `game.reveal-hours=12`,
    `game.discovery-points=10`, `game.events.count=5`, `game.events.multipliers=2,3,5`, `game.zorek.points=50`,
-   `game.zorek.cooldown-hours=4`, `game.hex.max-per-player=5`, `game.hex.base-income=5`, `game.hex.decay-per-day=0.05`,
+   `game.zorek.cooldown-hours=12`, `game.hex.max-per-player=5`, `game.hex.base-income=5`, `game.hex.decay-per-day=0.05`,
    `game.hex.upgrade-cost-factor=50`, `game.hex.base-defense=50`, `game.hex.defense-per-level=100`, `game.hex.shield-minutes=30`,
    `game.hex.damage-minutes=60`, `game.presence-minutes=2`, `game.guild.max-members=30`.
 6. **Interfejsy między pakietami backendu** (Etap 0, z naiwną implementacją):
@@ -191,7 +191,7 @@ Zmianę zgłasza się w `docs/requests/` (niżej). Wykonuje ją sesja główna a
   - inna godzina → inny zestaw;
   - pierwsza wizyta w heksie eventu ×3 → bonus 60, druga → 0;
   - odkrycie w heksie eventu ×3 → 30;
-  - odbiór → 50, po 3 h 59 min → 409 `COOLDOWN`, po 4 h → 50;
+  - odbiór → 50, po 11 h 59 min → 409 `COOLDOWN`, po 12 h → 50;
   - bez obecności → 403 `NOT_PRESENT`;
   - pierwszy odbiór → wpis w `collection`.
 
@@ -200,7 +200,7 @@ Zmianę zgłasza się w `docs/requests/` (niżej). Wykonuje ją sesja główna a
 - Zakres: pakiet `hex/`, testy.
 - Zależy od: A2 (A3 niekonieczne).
 - Gotowe gdy: `./gradlew test --tests '*HexTest' --tests '*TerritoryTest'` → zielone, w tym:
-  - przejęcie: bez obecności → 403, heks Żorka → 409 `ZOREK_HEX`, zajęty → 409 `NOT_FREE`, 6. heks → 409 `LIMIT_REACHED`;
+  - przejęcie: bez obecności → 403, heks Żorka → 200 (od 2026-12-05), zajęty → 409 `NOT_FREE`, 6. heks → 409 `LIMIT_REACHED`;
   - przychód bez ulepszeń: 1. doba 120, 2. doba 114, łącznie po 20 dniach 1260, w 21. dobie 0;
   - po zmianie właściciela 5 pkt/h od nowa;
   - ulepszenia: koszty 50/200/450/800/1250; Obrona → Przychód → 409 `PATH_LOCKED`; poziom 6 → 409 `MAX_LEVEL`;
@@ -358,7 +358,7 @@ Zacznij od etapu <X1>.
 ```
 
 ## Założenia przyjęte bez potwierdzenia
-- Liczby gry (12 h, 10 pkt, eventy 5 × 60 min z mnożnikami 2/3/5, 50 pkt / 4 h, przychód 5 pkt/h, spadek 5%/dzień,
+- Liczby gry (12 h, 10 pkt, eventy 5 × 60 min z mnożnikami 2/3/5, 50 pkt / 12 h, przychód 5 pkt/h, spadek 5%/dzień,
   koszty 50·n², obrona 50 + 100n, tarcza 30 min, uszkodzenia 60 min) to wartości startowe z SPEC R26.
 - Przejęcie wolnego heksa jest bezpłatne; ulepszanie nie wymaga obecności; atak i odbiór Żorka wymagają.
 - Heksy graczy i eventy są widoczne pod mgłą (bez nich nie wiadomo, dokąd iść).

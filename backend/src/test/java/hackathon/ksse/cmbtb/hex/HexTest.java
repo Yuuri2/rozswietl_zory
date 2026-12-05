@@ -48,14 +48,22 @@ class HexTest {
 	}
 
 	@Test
-	void claimRequiresPresenceAndRejectsZorekAndOccupiedHexes() throws Exception {
+	void claimRequiresPresenceAllowsZorekHexAndRejectsOccupiedHexes() throws Exception {
 		String absent = registerAndGetToken("Absent");
 		String hex = ordinaryHex(0);
 		claim(absent, hex).andExpect(status().isForbidden()).andExpect(jsonPath("$.error").value("NOT_PRESENT"));
 
 		String zorekHex = gameData.zorki().get(0).hex();
 		String zorekPlayer = registerAndGetToken("Zorek");
-		claim(zorekPlayer, zorekHex).andExpect(status().isConflict()).andExpect(jsonPath("$.error").value("ZOREK_HEX"));
+		claim(zorekPlayer, zorekHex).andExpect(status().isForbidden()).andExpect(jsonPath("$.error").value("NOT_PRESENT"));
+		postVisit(zorekPlayer, zorekHex).andExpect(status().isOk());
+		claim(zorekPlayer, zorekHex).andExpect(status().isOk()).andExpect(jsonPath("$.hex").value(zorekHex));
+		// Heks Żorka ma właściciela, ale Żorka nadal odbiera każdy obecny gracz (R8).
+		String collector = registerAndGetToken("Collector");
+		postVisit(collector, zorekHex).andExpect(status().isOk());
+		mvc.perform(post("/api/zorki/{id}/collect", gameData.zorki().get(0).id()).header("X-Player-Token", collector))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.points").value(50));
 
 		String owner = registerAndGetToken("Owner");
 		String other = registerAndGetToken("Other");

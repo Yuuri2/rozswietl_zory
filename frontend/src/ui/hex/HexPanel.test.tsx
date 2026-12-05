@@ -230,10 +230,12 @@ describe('HexPanel — heks Żorka (R8)', () => {
     expect(screen.getByRole('button', { name: t.hex.collect })).toBeDisabled()
   })
 
-  it('heks Żorka nie ma „Przejmij” ani „Atakuj”', () => {
-    renderPanel(game({ present: true, zorki: [zorek] }))
-    expect(screen.queryByRole('button', { name: t.hex.claim })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: t.hex.attack })).not.toBeInTheDocument()
+  it('wolny heks Żorka ma „Odbierz” i „Przejmij”', async () => {
+    const claim = vi.fn().mockResolvedValue({})
+    renderPanel(game({ present: true, zorki: [zorek] }), { claim })
+    expect(screen.getByRole('button', { name: t.hex.collect })).toBeEnabled()
+    await userEvent.click(screen.getByRole('button', { name: t.hex.claim }))
+    expect(claim).toHaveBeenCalledWith(zorek.hex)
   })
 
   it('odliczanie się aktualizuje', () => {

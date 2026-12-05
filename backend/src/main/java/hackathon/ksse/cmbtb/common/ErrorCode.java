@@ -11,7 +11,6 @@ public enum ErrorCode {
 	MAX_LEVEL,
 	COOLDOWN,
 	NOT_FREE,
-	ZOREK_HEX,
 	NOT_OWNER,
 	NOT_IN_CITY,
 	NICK_TAKEN,

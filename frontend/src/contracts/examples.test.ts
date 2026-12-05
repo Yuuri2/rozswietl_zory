@@ -26,10 +26,10 @@ describe('contracts/examples', () => {
     }
   })
 
-  it('terytorium jest w siatce i poza heksami Żorków', () => {
+  // Heksy Żorków da się przejmować (decyzja 2026-12-05), więc terytorium może je obejmować.
+  it('terytorium jest w siatce', () => {
     for (const t of examples.territory) {
       expect(grid.has(t.hex)).toBe(true)
-      expect(zorekHexes.has(t.hex)).toBe(false)
     }
   })
 

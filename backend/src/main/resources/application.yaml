@@ -31,7 +31,7 @@ game:
     bonus-factor: 20          # R7: bonus 20 × mnożnik za pierwszą wizytę w heksie eventu
   zorek:
     points: 50                # R8
-    cooldown-hours: 4
+    cooldown-hours: 12
   hex:
     max-per-player: 5         # R10
     base-income: 5            # R11: pkt/h

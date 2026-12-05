@@ -29,7 +29,7 @@ Zmiana kontraktu: prośba w `docs/requests/<OD>-do-MAIN-<nr>.md` z gotowym diffe
 | `GET /api/events` | — | `GameEvent[]` (aktywne) | `events.json` | A |
 | `POST /api/zorki/{id}/collect` | — | `CollectResult`; `403 NOT_PRESENT`, `409 COOLDOWN` | `collect.json` | A |
 | `GET /api/territory` | — | `TerritoryHex[]` | `territory.json` | A |
-| `POST /api/hexes/{hex}/claim` | — | `OwnedHex`; `403 NOT_PRESENT`, `409 ZOREK_HEX/NOT_FREE/LIMIT_REACHED` | `claim.json` | A |
+| `POST /api/hexes/{hex}/claim` | — | `OwnedHex`; `403 NOT_PRESENT`, `409 NOT_FREE/LIMIT_REACHED` | `claim.json` | A |
 | `POST /api/hexes/{hex}/upgrade` | `{path: "INCOME"\|"DEFENSE"}` | `UpgradeResult`; `409 PATH_LOCKED/MAX_LEVEL/NOT_ENOUGH_POINTS`, `403 NOT_OWNER` | `upgrade.json` | A |
 | `POST /api/hexes/{hex}/attack` | `{points}` | `AttackResult`; `409 SHIELDED/SAME_GUILD/NOT_ENOUGH_POINTS/LIMIT_REACHED`, `403 NOT_PRESENT` | `attack.json` | A |
 | `DELETE /api/hexes/{hex}` | — | `204`; `403 NOT_OWNER` | — | A |
@@ -43,7 +43,7 @@ Przykład błędu: `error.json`.
 
 **Kody błędów** (`ErrorCode` w Javie, `ErrorCode` w TS, teksty w `frontend/src/texts/pl.ts`):
 `NOT_PRESENT`, `LIMIT_REACHED`, `NOT_ENOUGH_POINTS`, `SHIELDED`, `SAME_GUILD`, `PATH_LOCKED`, `MAX_LEVEL`, `COOLDOWN`,
-`NOT_FREE`, `ZOREK_HEX`, `NOT_OWNER`, `NOT_IN_CITY`, `NICK_TAKEN`, `NAME_TAKEN`, `GUILD_FULL`, `ALREADY_IN_GUILD`,
+`NOT_FREE`, `NOT_OWNER`, `NOT_IN_CITY`, `NICK_TAKEN`, `NAME_TAKEN`, `GUILD_FULL`, `ALREADY_IN_GUILD`,
 `INVALID`, `UNAUTHORIZED` (401), `NOT_FOUND` (404).
 
 Backend: `throw ApiException.conflict(ErrorCode.SHIELDED, "…")` (też `badRequest`, `forbidden`, `notFound`, `unauthorized`).

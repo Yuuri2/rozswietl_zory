@@ -41,7 +41,7 @@ Skrypt tworzy 2 graczy o losowych nickach i sprawdza 59 punktów:
 - konto: rejestracja, 409 `NICK_TAKEN`, 400 `INVALID`, 401 bez tokenu;
 - 5 eventów;
 - wizyta +10, ponowna 0, accuracy 51 → 400, heks spoza Żor → 400 `NOT_IN_CITY`;
-- przejęcie, 403 `NOT_PRESENT`, 409 `ZOREK_HEX`, `NOT_FREE`;
+- przejęcie (także heksa Żorka), 403 `NOT_PRESENT`, 409 `NOT_FREE`;
 - ulepszenie INCOME (koszt 50, 7,5 pkt/h), `PATH_LOCKED`, `NOT_ENOUGH_POINTS`;
 - odbiór Żorka +50, `COOLDOWN`, kolekcja;
 - atak (porażka, uszkodzenia), `SAME_GUILD`;

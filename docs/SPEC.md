@@ -48,9 +48,9 @@ Wizja dalszego rozwoju (nie obowiązuje w MVP): `docs/GRA.md`, wstrzymane wymaga
   - pierwsza wizyta gracza w heksie eventu w czasie jego trwania daje bonus **20 × mnożnik**;
   - punkty za odkrycie tego heksa w czasie eventu są mnożone przez mnożnik.
 - R8. Żorki:
-  - heksy Żorków są neutralne, więc nie da się ich przejąć ani zaatakować;
+  - heksy Żorków można przejmować i atakować jak inne heksy (zmiana 2026-12-05); właściciel heksa nie blokuje odbioru;
   - gracz obecny w heksie Żorka może przy każdym Żorku w tym heksie nacisnąć „Odbierz”: **50 pkt** (× mnożnik eventu)
-    raz na **4 h** na Żorka;
+    raz na **12 h** na Żorka (zmiana 2026-12-05, wcześniej 4 h);
   - pierwszy odbiór dodaje Żorka do kolekcji z datą.
 - R9. Saldo i suma: każde zdobycie punktów zwiększa saldo i sumę. Wydatki (ulepszenia, ataki) zmniejszają tylko saldo.
   Saldo nie może spaść poniżej 0.
@@ -58,7 +58,7 @@ Wizja dalszego rozwoju (nie obowiązuje w MVP): `docs/GRA.md`, wstrzymane wymaga
 ### Heksy graczy
 - R10. Przejęcie wolnego heksa jest bezpłatne. Warunki:
   - gracz jest obecny w heksie;
-  - heks jest w mieście, nie jest heksem Żorka i nie ma właściciela;
+  - heks jest w mieście i nie ma właściciela (heks Żorka też);
   - gracz ma mniej niż 5 heksów.
 - R11. Przychód:
   - heks daje właścicielowi bazowo **5 pkt/h**, naliczane automatycznie, bez wizyt;
@@ -124,7 +124,7 @@ Wizja dalszego rozwoju (nie obowiązuje w MVP): `docs/GRA.md`, wstrzymane wymaga
   - serwer przechowuje wizyty gracza per heks tylko przez 12 h (potem je kasuje) oraz ostatni heks gracza (do obecności);
   - surowy ślad GPS nigdy nie jest zapisywany.
 - R25. Wszystkie teksty UI w katalogu `frontend/src/texts/` (łatwe dodanie EN później).
-- R26. Wszystkie liczby gry (12 h, 10 pkt, eventy, 50 pkt / 4 h, 5 heksów, przychód, spadek, koszty, obrona, tarcza,
+- R26. Wszystkie liczby gry (12 h, 10 pkt, eventy, 50 pkt / 12 h, 5 heksów, przychód, spadek, koszty, obrona, tarcza,
   uszkodzenia, limit gildii) są w konfiguracji `game.*` w `application.yaml`. Testy używają wartości domyślnych z tej specyfikacji.
 
 ## Decyzje
@@ -169,7 +169,7 @@ Wizja dalszego rozwoju (nie obowiązuje w MVP): `docs/GRA.md`, wstrzymane wymaga
 - Mgła i odkrycie: wizyta w t → 10 pkt; ponowna wizyta w t + 11 h 59 min → 0 pkt; w t + 12 h → 10 pkt; accuracy 51 → odrzucona.
 - Eventy: ta sama godzina → te same 5 heksów i mnożniki; żaden event w heksie Żorka; bonus 20 × M tylko raz na event;
   odkrycie w heksie eventu ×M.
-- Żorki: odbiór → 50 pkt; po 3 h 59 min → odmowa; po 4 h → 50 pkt; bez obecności → odmowa; pierwszy odbiór dodaje do kolekcji.
+- Żorki: odbiór → 50 pkt; po 11 h 59 min → odmowa; po 12 h → 50 pkt; heks Żorka da się przejąć, odbiór dalej działa; bez obecności → odmowa; pierwszy odbiór dodaje do kolekcji.
 - Przychód: heks bez ulepszeń → 120 pkt w 1. dobie, 114 w 2., 1260 łącznie, 0 po 20 dniach; po przejęciu przez innego gracza znów 5 pkt/h.
 - Ulepszenia: koszty 50/200/450/800/1250; ścieżka Obrona blokuje Przychód; obrona 50 + 100n; poziom 6 → odmowa; brak salda → odmowa.
 - Atak: obrona 50, atak 50 → porażka i uszkodzenia 50; atak 1 w ciągu 60 min → przejęcie; ten sam atak po 61 min → porażka;
