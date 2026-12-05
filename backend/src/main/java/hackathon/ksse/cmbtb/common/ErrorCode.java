@@ -21,5 +21,6 @@ public enum ErrorCode {
 	UNAUTHORIZED,
 	NOT_FOUND,
 	/** 429: limit zapytań na IP (RateLimitFilter, tylko produkcja). */
-	RATE_LIMITED
+	RATE_LIMITED,
+	EVENT_CONFLICT
 }

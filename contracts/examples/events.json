@@ -1,4 +1,24 @@
 [
-  { "hex": "891e059b07bffff", "multiplier": 3, "startsAt": "2026-12-05T10:00:00Z", "endsAt": "2026-12-05T11:00:00Z" },
-  { "hex": "891e059b00fffff", "multiplier": 2, "startsAt": "2026-12-05T10:00:00Z", "endsAt": "2026-12-05T11:00:00Z" }
+  {
+    "id": "system-epoch-hour-hex-1",
+    "source": "SYSTEM",
+    "hex": "891e059b07bffff",
+    "title": "Wydarzenie ×3",
+    "description": "Odwiedź ten heks, aby zdobyć bonus.",
+    "rewardPoints": 60,
+    "multiplier": 3,
+    "startsAt": "2026-12-05T10:00:00Z",
+    "endsAt": "2026-12-05T11:00:00Z"
+  },
+  {
+    "id": "system-epoch-hour-hex-2",
+    "source": "SYSTEM",
+    "hex": "891e059b00fffff",
+    "title": "Wydarzenie ×2",
+    "description": "Odwiedź ten heks, aby zdobyć bonus.",
+    "rewardPoints": 40,
+    "multiplier": 2,
+    "startsAt": "2026-12-05T10:00:00Z",
+    "endsAt": "2026-12-05T11:00:00Z"
+  }
 ]

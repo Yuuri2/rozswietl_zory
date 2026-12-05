@@ -15,6 +15,7 @@ import java.util.Set;
 import org.springframework.stereotype.Service;
 
 import hackathon.ksse.cmbtb.common.GameProperties;
+import hackathon.ksse.cmbtb.contract.EventSource;
 import hackathon.ksse.cmbtb.contract.GameEvent;
 import hackathon.ksse.cmbtb.data.GameDataCatalog;
 
@@ -50,22 +51,42 @@ public class EventService {
 				.findFirst();
 	}
 
+	/**
+	 * System events rotate through the shuffled city grid. A fixed hex appears in one block of configured event
+	 * hours per full grid cycle, so even an arbitrarily long admin event can be checked without scanning each hour.
+	 */
+	public boolean hasGeneratedEventOverlap(String hex, Instant startsAt, Instant endsAt) {
+		List<String> eligible = eligibleHexes();
+		int position = eligible.indexOf(hex);
+		if (position < 0) return false;
+		int gridSize = eligible.size();
+		int count = game.events().count();
+		if (count <= 0) return false;
+		if (count >= gridSize) return true;
+
+		long firstHour = Math.floorDiv(startsAt.getEpochSecond(), 3600);
+		long endHourExclusive = Math.floorDiv(endsAt.getEpochSecond(), 3600)
+				+ (endsAt.getEpochSecond() % 3600 == 0 && endsAt.getNano() == 0 ? 0 : 1);
+		long durationHours = endHourExclusive - firstHour;
+		if (durationHours <= 0) return false;
+		if (durationHours >= gridSize) return true;
+
+		int collisionStart = Math.floorMod(position - count + 1, gridSize);
+		int startOffset = (int) Math.floorMod(firstHour, gridSize);
+		boolean startsInsideCollisionBlock = Math.floorMod(startOffset - collisionStart, gridSize) < count;
+		long hoursUntilCollision = startsInsideCollisionBlock
+				? 0
+				: Math.floorMod(collisionStart - startOffset, gridSize);
+		return hoursUntilCollision < durationHours;
+	}
+
 	private List<GameEvent> generate(long eventHour, Instant startsAt) {
 		List<Integer> multipliers = game.events().multipliers();
-		if (multipliers.isEmpty()) {
-			throw new IllegalStateException("At least one event multiplier must be configured");
-		}
-
-		Set<String> zorekHexes = new HashSet<>();
-		gameData.zorki().forEach(zorek -> zorekHexes.add(zorek.hex()));
-		List<String> eligible = new ArrayList<>(gameData.hexGrid().cells());
-		eligible.removeIf(zorekHexes::contains);
-		Collections.sort(eligible);
+		if (multipliers.isEmpty()) throw new IllegalStateException("At least one event multiplier must be configured");
+		List<String> eligible = eligibleHexes();
 		if (game.events().count() > eligible.size()) {
 			throw new IllegalStateException("Configured event count exceeds eligible city hexes");
 		}
-		Collections.shuffle(eligible, new Random(CELL_ORDER_SEED));
-
 		int offset = (int) Math.floorMod(eventHour, (long) eligible.size());
 		Instant endsAt = startsAt.plus(game.events().durationMinutes(), ChronoUnit.MINUTES);
 		Random multiplierRandom = new Random(eventHour ^ MULTIPLIER_SEED);
@@ -73,9 +94,32 @@ public class EventService {
 		for (int index = 0; index < game.events().count(); index++) {
 			String hex = eligible.get((offset + index) % eligible.size());
 			int multiplier = multipliers.get(multiplierRandom.nextInt(multipliers.size()));
-			events.add(new GameEvent(hex, multiplier, startsAt, endsAt));
+			events.add(new GameEvent(
+					systemEventId(eventHour, hex),
+					EventSource.SYSTEM,
+					hex,
+					"Wydarzenie ×" + multiplier,
+					"Odwiedź ten heks, aby zdobyć bonus.",
+					game.events().bonusFactor() * (double) multiplier,
+					multiplier,
+					startsAt,
+					endsAt));
 		}
 		events.sort(Comparator.comparing(GameEvent::hex));
 		return List.copyOf(events);
+	}
+
+	private List<String> eligibleHexes() {
+		Set<String> zorekHexes = new HashSet<>();
+		gameData.zorki().forEach(zorek -> zorekHexes.add(zorek.hex()));
+		List<String> eligible = new ArrayList<>(gameData.hexGrid().cells());
+		eligible.removeIf(zorekHexes::contains);
+		Collections.sort(eligible);
+		Collections.shuffle(eligible, new Random(CELL_ORDER_SEED));
+		return eligible;
+	}
+
+	private static String systemEventId(long eventHour, String hex) {
+		return "SYSTEM:" + eventHour + ":" + hex;
 	}
 }

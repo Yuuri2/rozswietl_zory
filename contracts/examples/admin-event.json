@@ -1,0 +1,13 @@
+{
+  "id": "a61d1e39-8fcf-47ce-b56c-f8fc4ab75b21",
+  "hex": "891e059b07bffff",
+  "title": "Spotkanie na rynku",
+  "description": "Dołącz do wydarzenia na rynku.",
+  "rewardPoints": 100,
+  "startsAt": "2026-12-05T15:00:00Z",
+  "endsAt": "2026-12-05T16:30:00Z",
+  "status": "SCHEDULED",
+  "createdAt": "2026-12-05T12:00:00Z",
+  "updatedAt": "2026-12-05T12:00:00Z",
+  "cancelledAt": null
+}

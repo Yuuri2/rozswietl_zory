@@ -2,6 +2,8 @@
 // Źródło trybu mock (VITE_API_MOCK=1, B1) i danych do testów. Właściciel: sesja główna.
 // Ten sam katalog sprawdza backend (ContractExamplesTest), więc front i backend widzą te same kształty.
 import attack from '../../../contracts/examples/attack.json'
+import adminEvent from '../../../contracts/examples/admin-event.json'
+import adminSession from '../../../contracts/examples/admin-session.json'
 import claim from '../../../contracts/examples/claim.json'
 import collect from '../../../contracts/examples/collect.json'
 import error from '../../../contracts/examples/error.json'
@@ -17,6 +19,8 @@ import upgrade from '../../../contracts/examples/upgrade.json'
 import visit from '../../../contracts/examples/visit.json'
 import zorki from '../../../contracts/examples/zorki.json'
 import type {
+  AdminEvent,
+  AdminSession,
   ApiErrorBody,
   AttackResult,
   CollectResult,
@@ -55,6 +59,8 @@ function typed<T>(json: Widen<T>): T {
 }
 
 export const examples = {
+  adminSession: typed<AdminSession>(adminSession),
+  adminEvent: typed<AdminEvent>(adminEvent),
   register: typed<RegisterResult>(register),
   me: typed<Me>(me),
   hexes: typed<{ resolution: number; cells: HexId[] }>(hexes),

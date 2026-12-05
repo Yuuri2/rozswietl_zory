@@ -18,6 +18,7 @@ import hackathon.ksse.cmbtb.common.CurrentPlayer;
 import hackathon.ksse.cmbtb.common.ErrorCode;
 import hackathon.ksse.cmbtb.common.GameProperties;
 import hackathon.ksse.cmbtb.common.IncomeSettler;
+import hackathon.ksse.cmbtb.admin.AdminEventService;
 import hackathon.ksse.cmbtb.contract.Revealed;
 import hackathon.ksse.cmbtb.contract.RevealedHex;
 import hackathon.ksse.cmbtb.contract.VisitRequest;
@@ -33,15 +34,17 @@ public class VisitService {
 	private final GameProperties game;
 	private final GameDataCatalog gameData;
 	private final EventService events;
+	private final AdminEventService adminEvents;
 	private final IncomeSettler incomeSettler;
 
 	public VisitService(JdbcClient jdbc, Clock clock, GameProperties game, GameDataCatalog gameData,
-			EventService events, IncomeSettler incomeSettler) {
+			EventService events, AdminEventService adminEvents, IncomeSettler incomeSettler) {
 		this.jdbc = jdbc;
 		this.clock = clock;
 		this.game = game;
 		this.gameData = gameData;
 		this.events = events;
+		this.adminEvents = adminEvents;
 		this.incomeSettler = incomeSettler;
 	}
 
@@ -72,23 +75,21 @@ public class VisitService {
 				.orElse(null);
 		Duration revealDuration = Duration.ofHours(game.revealHours());
 		boolean discovered = previousVisit == null || !previousVisit.plus(revealDuration).isAfter(now);
-		var event = events.eventForHex(request.hex(), now);
+		var event = adminEvents.eventForHex(request.hex(), now).or(() -> events.eventForHex(request.hex(), now));
 		int multiplier = event.map(activeEvent -> activeEvent.multiplier()).orElse(1);
 		double points = discovered ? game.discoveryPoints() * (double) multiplier : 0;
 		double eventBonus = 0;
 		if (event.isPresent()) {
-			long eventHour = event.get().startsAt().getEpochSecond() / 3600;
 			int firstClaim = jdbc.sql("""
-					insert into event_claims (player_id, event_hour, hex)
-					values (:playerId, :eventHour, :hex)
+					insert into event_claims (player_id, event_id)
+					values (:playerId, :eventId)
 					on conflict do nothing
 					""")
 					.param("playerId", playerId)
-					.param("eventHour", eventHour)
-					.param("hex", request.hex())
+					.param("eventId", event.get().id())
 					.update();
 			if (firstClaim > 0) {
-				eventBonus = game.events().bonusFactor() * (double) multiplier;
+				eventBonus = event.get().rewardPoints();
 			}
 		}
 

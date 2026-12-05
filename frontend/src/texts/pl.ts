@@ -184,6 +184,7 @@ const pl = {
     ALREADY_IN_GUILD: 'Już należysz do gildii.',
     INVALID: 'Niepoprawne dane.',
     RATE_LIMITED: 'Za dużo zapytań. Spróbuj za chwilę.',
+    EVENT_CONFLICT: 'Inne wydarzenie koliduje z tym terminem na wybranym heksie.',
     UNAUTHORIZED: 'Sesja wygasła. Załóż konto ponownie.',
     NETWORK: 'Brak połączenia z serwerem.',
     UNKNOWN: 'Coś poszło nie tak. Spróbuj ponownie.',

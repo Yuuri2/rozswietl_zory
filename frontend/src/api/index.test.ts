@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { examples } from '../contracts/examples'
-import { actions, api, getPlayerToken, PLAYER_TOKEN_KEY, registerPlayer } from '.'
+import { actions, adminApi, api, getPlayerToken, PLAYER_TOKEN_KEY, registerPlayer } from '.'
 
 describe('API client', () => {
   beforeEach(() => {
@@ -128,6 +128,61 @@ describe('API client', () => {
     expect(JSON.parse(calls[15][1].body as string)).toEqual({ code: 'ABC123' })
   })
 
+  it('uses a separate admin token and the admin event endpoints', async () => {
+    localStorage.setItem(PLAYER_TOKEN_KEY, 'player-session-token')
+    const fetchMock = vi.fn().mockImplementation((path: string, init: RequestInit) => {
+      if (path === '/api/admin/session' && init.method === 'POST') {
+        return Promise.resolve(new Response(JSON.stringify(examples.adminSession), { status: 200 }))
+      }
+      if (path === '/api/admin/session' && init.method === 'DELETE') {
+        return Promise.resolve(new Response(null, { status: 204 }))
+      }
+      const body = path === '/api/admin/events' && init.method === 'GET'
+        ? [examples.adminEvent]
+        : examples.adminEvent
+      return Promise.resolve(new Response(JSON.stringify(body), { status: 200 }))
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    const eventRequest = {
+      hex: examples.adminEvent.hex,
+      title: 'Wydarzenie testowe',
+      description: 'Szczegóły',
+      rewardPoints: 45.5,
+      startsAt: '2027-01-15T11:30:00Z',
+      endsAt: '2027-01-15T13:30:00Z',
+    }
+
+    await adminApi.login('admin', 'password')
+    await adminApi.listEvents('admin-session-token')
+    await adminApi.createEvent('admin-session-token', eventRequest)
+    await adminApi.updateEvent('admin-session-token', 'event/1', eventRequest)
+    await adminApi.cancelEvent('admin-session-token', 'event/1')
+    await adminApi.logout('admin-session-token')
+
+    expect(fetchMock.mock.calls.map(([path, init]) => [path, init.method ?? 'GET'])).toEqual([
+      ['/api/admin/session', 'POST'],
+      ['/api/admin/events', 'GET'],
+      ['/api/admin/events', 'POST'],
+      ['/api/admin/events/event%2F1', 'PUT'],
+      ['/api/admin/events/event%2F1', 'DELETE'],
+      ['/api/admin/session', 'DELETE'],
+    ])
+    expect(new Headers(fetchMock.mock.calls[0][1].headers).get('X-Admin-Token')).toBeNull()
+    expect(fetchMock.mock.calls.slice(1).every(([, init]) =>
+      new Headers(init.headers).get('X-Admin-Token') === 'admin-session-token',
+    )).toBe(true)
+    expect(fetchMock.mock.calls.every(([, init]) =>
+      new Headers(init.headers).get('X-Player-Token') === null,
+    )).toBe(true)
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body as string)).toEqual({
+      username: 'admin',
+      password: 'password',
+    })
+    expect(JSON.parse(fetchMock.mock.calls[2][1].body as string)).toEqual(eventRequest)
+    expect(JSON.parse(fetchMock.mock.calls[3][1].body as string)).toEqual(eventRequest)
+    expect(localStorage.getItem(PLAYER_TOKEN_KEY)).toBe('player-session-token')
+  })
+
   it('returns mock examples and stores no request coordinates', async () => {
     vi.stubEnv('VITE_API_MOCK', '1')
     const visit = await api.visit('881e1a4b1fffff', 30)
@@ -139,6 +194,28 @@ describe('API client', () => {
     const fetchMock = vi.fn()
     vi.stubGlobal('fetch', fetchMock)
 
+    expect(await adminApi.login('admin', 'password')).toEqual(examples.adminSession)
+    expect(await adminApi.listEvents('admin-token')).toEqual([examples.adminEvent])
+    expect(await adminApi.createEvent('admin-token', {
+      hex: examples.adminEvent.hex,
+      title: examples.adminEvent.title,
+      description: examples.adminEvent.description,
+      rewardPoints: examples.adminEvent.rewardPoints,
+      startsAt: examples.adminEvent.startsAt,
+      endsAt: examples.adminEvent.endsAt,
+    })).toEqual(examples.adminEvent)
+    expect(await adminApi.updateEvent('admin-token', examples.adminEvent.id, {
+      hex: examples.adminEvent.hex,
+      title: examples.adminEvent.title,
+      description: examples.adminEvent.description,
+      rewardPoints: examples.adminEvent.rewardPoints,
+      startsAt: examples.adminEvent.startsAt,
+      endsAt: examples.adminEvent.endsAt,
+    })).toEqual(examples.adminEvent)
+    expect(await adminApi.cancelEvent('admin-token', examples.adminEvent.id)).toMatchObject({
+      status: 'CANCELLED',
+    })
+    await expect(adminApi.logout('admin-token')).resolves.toBeUndefined()
     expect(await registerPlayer('Ada')).toEqual(examples.register)
     expect(await api.getMe()).toEqual(examples.me)
     expect(await api.getHexes()).toEqual(examples.hexes)

@@ -30,7 +30,6 @@ export function GameMap({ game, selectedHex, onSelectHex }: GameMapProps) {
 
   const now = Date.now()
   const fogHexes = getFogHexes(cells, game.revealed, now)
-  const eventByHex = new Map(game.events.map((event) => [event.hex, event]))
   const collected = new Set(game.me ? Object.keys(game.me.collection) : [])
 
   return (
@@ -81,7 +80,11 @@ export function GameMap({ game, selectedHex, onSelectHex }: GameMapProps) {
             pathOptions={{ color: '#ffffff', fillColor: '#e4572e', fillOpacity: 0.95 }}
             eventHandlers={{ click: () => onSelectHex(event.hex) }}
           >
-            <Tooltip>×{eventByHex.get(event.hex)?.multiplier}</Tooltip>
+            <Tooltip>
+              {event.title} · ×{event.multiplier} · +{event.rewardPoints} pkt
+              <br />
+              {event.description}
+            </Tooltip>
           </CircleMarker>
         ))}
 

@@ -73,6 +73,18 @@ Dane dev zostają w wolumenie `rz-dev-data`. Usunięcie: `down -v` (kasuje bazę
 8. Wróć do heksa z kroku 3 i ulepsz go (koszt 50).
 9. Druga karta w trybie incognito: drugi gracz, inna gildia, atak na heks pierwszego.
 
+### Panel administratora wydarzeń
+Ustaw `ADMIN_USERNAME` i `ADMIN_PASSWORD` w środowisku backendu przed uruchomieniem (hasło ma co najmniej 12 znaków);
+gdy obie wartości są puste, konto administratora nie jest tworzone. Nie wpisuj poświadczeń do repozytorium ani logów.
+W PowerShell ustaw je tylko w bieżącym terminalu przed `./gradlew bootRun`:
+`$env:ADMIN_USERNAME='admin'; $env:ADMIN_PASSWORD='<hasło>'`. Dla produkcyjnego kontenera VM dodaj je do
+`/opt/rozswietl/.env` poza repozytorium.
+Otwórz http://localhost:5173/admin, zaloguj się i kliknij heks, aby ustawić lokalizację wydarzenia. Daty w panelu
+pokazywane i wprowadzane są w `Europe/Warsaw`; interfejs przesyła czasy UTC. Utwórz wydarzenie z tytułem, opisem,
+nagrodą i ramami czasu, a następnie sprawdź je na mapie gracza. Każdy gracz otrzymuje stałą nagrodę tylko raz za
+pierwszą poprawną wizytę podczas danego wydarzenia. Zaplanowane wydarzenia można edytować, a zaplanowane i aktywne
+anulować. Aktywne wydarzenia systemowe pozostają niezależne.
+
 ### Tryb demonstracyjny: symulowana lokalizacja
 Uruchom frontend z flagą `VITE_DEMO_LOCATION=1` (bez flagi działa zwykły GPS):
 ```powershell

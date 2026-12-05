@@ -1,4 +1,5 @@
 import { examples } from '../contracts/examples'
+import type { AdminEvent, AdminEventRequest, AdminSession } from '../contracts/types'
 import type { GameActions } from '../contracts/game'
 import {
   ApiError,
@@ -65,7 +66,15 @@ function mockRequest<T>(path: string, init: RequestInit): Promise<T> {
   const method = init.method ?? 'GET'
   let value: unknown
 
-  if (path === '/api/players' && method === 'POST') value = examples.register
+  if (path === '/api/admin/session' && method === 'POST') value = examples.adminSession
+  else if (path === '/api/admin/events' && method === 'GET') value = [examples.adminEvent]
+  else if (path === '/api/admin/events' && method === 'POST') value = examples.adminEvent
+  else if (/^\/api\/admin\/events\/[^/]+$/.test(path) && method === 'PUT') value = examples.adminEvent
+  else if (/^\/api\/admin\/events\/[^/]+$/.test(path) && method === 'DELETE') {
+    value = { ...examples.adminEvent, status: 'CANCELLED', cancelledAt: examples.adminEvent.updatedAt }
+  }
+  else if (path === '/api/admin/session' && method === 'DELETE') value = undefined
+  else if (path === '/api/players' && method === 'POST') value = examples.register
   else if (path === '/api/me') value = examples.me
   else if (path === '/api/hexes') value = examples.hexes
   else if (path === '/api/zorki') value = examples.zorki
@@ -86,6 +95,36 @@ function mockRequest<T>(path: string, init: RequestInit): Promise<T> {
   else return Promise.reject(new ApiError('NOT_FOUND', 404, 'NOT_FOUND'))
 
   return Promise.resolve(value as T)
+}
+
+async function adminRequest<T>(path: string, token: string | null, init: RequestInit = {}): Promise<T> {
+  if (isMockMode()) return mockRequest<T>(path, init)
+  const headers = new Headers(init.headers)
+  headers.set('Accept', 'application/json')
+  if (init.body) headers.set('Content-Type', 'application/json')
+  if (token) headers.set('X-Admin-Token', token)
+  const response = await fetch(path, { ...init, headers })
+  return readResponse<T>(response)
+}
+
+export const adminApi = {
+  login: (username: string, password: string) =>
+    adminRequest<AdminSession>(
+      '/api/admin/session',
+      null,
+      { method: 'POST', body: JSON.stringify({ username, password }) },
+    ),
+  logout: (token: string) => adminRequest<void>('/api/admin/session', token, { method: 'DELETE' }),
+  listEvents: (token: string) => adminRequest<AdminEvent[]>('/api/admin/events', token),
+  createEvent: (token: string, event: AdminEventRequest) =>
+    adminRequest<AdminEvent>('/api/admin/events', token, { method: 'POST', body: JSON.stringify(event) }),
+  updateEvent: (token: string, id: string, event: AdminEventRequest) =>
+    adminRequest<AdminEvent>(`/api/admin/events/${encodeURIComponent(id)}`, token, {
+      method: 'PUT',
+      body: JSON.stringify(event),
+    }),
+  cancelEvent: (token: string, id: string) =>
+    adminRequest<AdminEvent>(`/api/admin/events/${encodeURIComponent(id)}`, token, { method: 'DELETE' }),
 }
 
 export async function registerPlayer(nick: string): Promise<RegisterResult> {

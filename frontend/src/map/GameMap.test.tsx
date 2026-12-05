@@ -53,7 +53,12 @@ describe('GameMap', () => {
       zorki: [],
       revealed: [{ hex: revealedHex, until: '2026-12-05T13:00:00Z' }],
       events: [{
+        id: 'system:2026-12-05T12:00:00Z:1',
+        source: 'SYSTEM',
         hex: foggedEventHex,
+        title: 'Wydarzenie',
+        description: 'Opis wydarzenia',
+        rewardPoints: 60,
         multiplier: 3,
         startsAt: '2026-12-05T12:00:00Z',
         endsAt: '2026-12-05T13:00:00Z',
@@ -69,7 +74,7 @@ describe('GameMap', () => {
     render(<GameMap game={game} selectedHex={null} onSelectHex={vi.fn()} />)
 
     await waitFor(() => expect(screen.getAllByTestId('polygon')).toHaveLength(2))
-    expect(screen.getByText('×3')).toBeInTheDocument()
+    expect(screen.getByTestId('circle-marker')).toHaveTextContent('×3')
     expect(screen.getByTestId('circle-marker')).toHaveAttribute(
       'data-center',
       JSON.stringify(hexToCenter(foggedEventHex)),
@@ -95,7 +100,8 @@ describe('GameMap', () => {
 
     expect(screen.getByText('© OpenStreetMap contributors')).toBeInTheDocument()
     await waitFor(() => expect(screen.getAllByTestId('polygon').length).toBeGreaterThan(0))
-    expect(screen.getByText('×3')).toBeInTheDocument()
+    expect(screen.getAllByTestId('circle-marker')
+      .filter((marker) => marker.textContent?.includes('Wydarzenie ×3'))).toHaveLength(1)
   })
 
   it('shows the player at the GPS position with an accuracy circle and pans to it once', async () => {

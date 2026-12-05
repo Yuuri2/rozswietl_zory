@@ -39,6 +39,8 @@ class ContractExamplesTest {
 
 	static {
 		var tf = MAPPER.getTypeFactory();
+		TYPES.put("admin-session.json", tf.constructType(AdminSession.class));
+		TYPES.put("admin-event.json", tf.constructType(AdminEvent.class));
 		TYPES.put("players.post.json", tf.constructType(PlayerCreated.class));
 		TYPES.put("me.json", tf.constructType(Me.class));
 		TYPES.put("hexes.json", tf.constructType(HexGrid.class));

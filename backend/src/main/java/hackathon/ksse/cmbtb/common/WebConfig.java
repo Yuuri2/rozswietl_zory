@@ -7,6 +7,7 @@ import org.springframework.web.method.support.HandlerMethodArgumentResolver;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
+import hackathon.ksse.cmbtb.admin.AdminTokenResolver;
 /**
  * Parametr {@link CurrentPlayer} w kontrolerach oraz dane statyczne (R22): {@code /data/**} z
  * {@code classpath:/data/} (siatka heksów, Żorki), {@code /photos/**} z {@code classpath:/photos/}.
@@ -16,14 +17,17 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 public class WebConfig implements WebMvcConfigurer {
 
 	private final CurrentPlayerResolver currentPlayerResolver;
+	private final AdminTokenResolver adminTokenResolver;
 
-	public WebConfig(CurrentPlayerResolver currentPlayerResolver) {
+	public WebConfig(CurrentPlayerResolver currentPlayerResolver, AdminTokenResolver adminTokenResolver) {
 		this.currentPlayerResolver = currentPlayerResolver;
+		this.adminTokenResolver = adminTokenResolver;
 	}
 
 	@Override
 	public void addArgumentResolvers(List<HandlerMethodArgumentResolver> resolvers) {
 		resolvers.add(currentPlayerResolver);
+		resolvers.add(adminTokenResolver);
 	}
 
 	@Override

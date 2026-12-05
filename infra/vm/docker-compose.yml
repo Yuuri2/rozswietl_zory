@@ -40,6 +40,9 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/rozswietl
       SPRING_DATASOURCE_USERNAME: rz
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?brak POSTGRES_PASSWORD w .env}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ADMIN_SESSION_HOURS: ${ADMIN_SESSION_HOURS:-8}
       SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "5"
       # Zabezpieczenia z audytu 2026-12-05 (docs/security/AUDYT-2026-12-05.md):
       # anty-teleport: zmiana heksa dalej niż sąsiedni najszybciej 20 m/s (~72 km/h); 0 wyłącza (np. lokalny test E2E);

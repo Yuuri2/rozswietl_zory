@@ -14,6 +14,12 @@ spring:
 server:
   port: ${PORT:8080}
 
+app:
+  admin:
+    username: ${ADMIN_USERNAME:}
+    password: ${ADMIN_PASSWORD:}
+    session-hours: ${ADMIN_SESSION_HOURS:8}
+
 # Wszystkie liczby gry (SPEC R26). Testy używają tych wartości domyślnych.
 game:
   reveal-hours: 12            # R3: heks odkryty 12 h od ostatniej wizyty; wizyty starsze są kasowane (R24)

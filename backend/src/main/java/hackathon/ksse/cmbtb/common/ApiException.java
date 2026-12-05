@@ -38,6 +38,10 @@ public class ApiException extends RuntimeException {
 		return new ApiException(HttpStatus.UNAUTHORIZED, ErrorCode.UNAUTHORIZED, "Brak lub nieprawidłowy token gracza");
 	}
 
+	public static ApiException unauthorized(String message) {
+		return new ApiException(HttpStatus.UNAUTHORIZED, ErrorCode.UNAUTHORIZED, message);
+	}
+
 	public HttpStatus status() {
 		return status;
 	}

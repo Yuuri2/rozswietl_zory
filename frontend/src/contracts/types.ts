@@ -87,8 +87,43 @@ export interface RevealedHex {
 }
 
 export interface GameEvent {
+  id: string
+  source: 'SYSTEM' | 'ADMIN'
   hex: HexId
-  multiplier: 2 | 3 | 5
+  title: string
+  description: string
+  rewardPoints: number
+  multiplier: 1 | 2 | 3 | 5
+  startsAt: IsoDate
+  endsAt: IsoDate
+}
+
+export type AdminEventStatus = 'SCHEDULED' | 'ACTIVE' | 'ENDED' | 'CANCELLED'
+
+export interface AdminSession {
+  token: string
+  expiresAt: IsoDate
+}
+
+export interface AdminEvent {
+  id: string
+  hex: HexId
+  title: string
+  description: string
+  rewardPoints: number
+  startsAt: IsoDate
+  endsAt: IsoDate
+  status: AdminEventStatus
+  createdAt: IsoDate
+  updatedAt: IsoDate
+  cancelledAt: IsoDate | null
+}
+
+export interface AdminEventRequest {
+  hex: HexId
+  title: string
+  description: string
+  rewardPoints: number
   startsAt: IsoDate
   endsAt: IsoDate
 }
@@ -162,6 +197,7 @@ export type ErrorCode =
   | 'UNAUTHORIZED'
   | 'NOT_FOUND'
   | 'RATE_LIMITED'
+  | 'EVENT_CONFLICT'
 
 export interface ApiErrorBody {
   error: ErrorCode | string

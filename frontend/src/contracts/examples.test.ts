@@ -23,7 +23,23 @@ describe('contracts/examples', () => {
       expect(grid.has(e.hex)).toBe(true)
       expect(zorekHexes.has(e.hex)).toBe(false)
       expect([2, 3, 5]).toContain(e.multiplier)
+      expect(e.id).toBeTruthy()
+      expect(['SYSTEM', 'ADMIN']).toContain(e.source)
+      expect(e.title).toBeTruthy()
+      expect(e.description).toBeTruthy()
+      expect(e.rewardPoints).toBeGreaterThanOrEqual(0)
     }
+  })
+
+  it('admin event mock example has a city hex and complete management fields', () => {
+    expect(grid.has(examples.adminEvent.hex)).toBe(true)
+    expect(examples.adminEvent.id).toBeTruthy()
+    expect(examples.adminEvent.title).toBeTruthy()
+    expect(examples.adminEvent.description).toBeTruthy()
+    expect(examples.adminEvent.rewardPoints).toBeGreaterThanOrEqual(0)
+    expect(['SCHEDULED', 'ACTIVE', 'ENDED', 'CANCELLED']).toContain(examples.adminEvent.status)
+    expect(examples.adminEvent.cancelledAt).toBeNull()
+    expect(examples.adminSession.token).toBeTruthy()
   })
 
   // Heksy Żorków da się przejmować (decyzja 2026-12-05), więc terytorium może je obejmować.

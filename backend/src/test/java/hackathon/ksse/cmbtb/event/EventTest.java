@@ -39,6 +39,8 @@ class EventTest {
 			assertThat(CITY_HEXES).contains(event.hex());
 			assertThat(ZOREK_HEXES).doesNotContain(event.hex());
 			assertThat(List.of(2, 3, 5)).contains(event.multiplier());
+			assertThat(event.source()).isEqualTo(hackathon.ksse.cmbtb.contract.EventSource.SYSTEM);
+			assertThat(event.rewardPoints()).isEqualTo(20.0 * event.multiplier());
 			assertThat(event.startsAt()).isEqualTo(Instant.parse("2026-12-05T10:00:00Z"));
 			assertThat(event.endsAt()).isEqualTo(event.startsAt().plus(Duration.ofMinutes(60)));
 		});

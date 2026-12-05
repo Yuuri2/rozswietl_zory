@@ -10,6 +10,7 @@ import org.springframework.web.method.annotation.HandlerMethodValidationExceptio
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
+import hackathon.ksse.cmbtb.admin.AdminRequestTooLargeException;
 import hackathon.ksse.cmbtb.contract.ErrorBody;
 
 /** Wszystkie błędy API mają kształt {@code {"error": "<KOD>", "message": "<tekst>"}}. */
@@ -27,6 +28,12 @@ public class ApiExceptionHandler {
 			HttpMessageNotReadableException.class,
 			MethodArgumentTypeMismatchException.class })
 	ResponseEntity<ErrorBody> invalid(Exception e) {
+				for (Throwable cause = e; cause != null; cause = cause.getCause()) {
+					if (cause instanceof AdminRequestTooLargeException) {
+						return ResponseEntity.status(HttpStatus.CONTENT_TOO_LARGE)
+								.body(new ErrorBody(ErrorCode.INVALID.name(), "Żądanie logowania jest zbyt duże"));
+					}
+				}
 		return ResponseEntity.badRequest().body(new ErrorBody(ErrorCode.INVALID.name(), "Nieprawidłowe dane żądania"));
 	}
 

@@ -13,7 +13,8 @@ Zmiana kontraktu: prośba w `docs/requests/<OD>-do-MAIN-<nr>.md` z gotowym diffe
 
 ## 1. REST API
 - Prefiks `/api`, JSON w UTF-8, czasy jako ISO-8601 w UTC (`"2026-12-05T10:00:00Z"`), punkty jako liczby (mogą być ułamkowe).
-- Autoryzacja: nagłówek `X-Player-Token: <token>` we wszystkich `/api/**` oprócz `POST /api/players`.
+- Autoryzacja: nagłówek `X-Player-Token: <token>` w endpointach gry oprócz `POST /api/players`.
+  `/api/admin/**` używa odrębnego `X-Admin-Token`; `POST /api/admin/session` przyjmuje dane logowania.
   Dane statyczne (`/data/**`, `/photos/**`, frontend) bez tokenu.
 - Backend: parametr kontrolera typu `CurrentPlayer` (`common/`) daje gracza z tokenu, a brak lub zły token daje 401.
 - Błąd zawsze: `{ "error": "<KOD>", "message": "<tekst>" }`, status 400/401/403/404/409.
@@ -27,6 +28,11 @@ Zmiana kontraktu: prośba w `docs/requests/<OD>-do-MAIN-<nr>.md` z gotowym diffe
 | `POST /api/visits` | `{hex, accuracy}` | `VisitResult`; `400 INVALID` (accuracy > 50 albo zbyt szybka zmiana heksa, gdy `game.visit.max-speed-mps` > 0), `400 NOT_IN_CITY` | `visit.json` | A |
 | `GET /api/me/revealed` | — | `{hexes: RevealedHex[]}` | `revealed.json` | A |
 | `GET /api/events` | — | `GameEvent[]` (aktywne) | `events.json` | A |
+| `POST /api/admin/session` | `{username, password}` | `AdminSession`; `401 UNAUTHORIZED`, `429 RATE_LIMITED` | `admin-session.json` | MAIN |
+| `GET /api/admin/events` | — | `AdminEvent[]` (wszystkie statusy); `401 UNAUTHORIZED` | `admin-event.json` | MAIN |
+| `POST /api/admin/events` | `AdminEventRequest` | `201 AdminEvent`; `400 INVALID`, `401 UNAUTHORIZED`, `409 EVENT_CONFLICT` | `admin-event.json` | MAIN |
+| `PUT /api/admin/events/{id}` | `AdminEventRequest` | `AdminEvent`; `400 INVALID`, `401 UNAUTHORIZED`, `404 NOT_FOUND`, `409 EVENT_CONFLICT` | `admin-event.json` | MAIN |
+| `DELETE /api/admin/events/{id}` | — | `AdminEvent` (anulowany); `404 NOT_FOUND`, `409 INVALID` | `admin-event.json` | MAIN |
 | `POST /api/zorki/{id}/collect` | — | `CollectResult`; `403 NOT_PRESENT`, `409 COOLDOWN` | `collect.json` | A |
 | `GET /api/territory` | — | `TerritoryHex[]` | `territory.json` | A |
 | `POST /api/hexes/{hex}/claim` | — | `OwnedHex`; `403 NOT_PRESENT`, `409 NOT_FREE/LIMIT_REACHED` | `claim.json` | A |
@@ -44,8 +50,9 @@ Przykład błędu: `error.json`.
 **Kody błędów** (`ErrorCode` w Javie, `ErrorCode` w TS, teksty w `frontend/src/texts/pl.ts`):
 `NOT_PRESENT`, `LIMIT_REACHED`, `NOT_ENOUGH_POINTS`, `SHIELDED`, `SAME_GUILD`, `PATH_LOCKED`, `MAX_LEVEL`, `COOLDOWN`,
 `NOT_FREE`, `NOT_OWNER`, `NOT_IN_CITY`, `NICK_TAKEN`, `NAME_TAKEN`, `GUILD_FULL`, `ALREADY_IN_GUILD`,
-`INVALID`, `UNAUTHORIZED` (401), `NOT_FOUND` (404), `RATE_LIMITED` (429, limit zapytań na IP; tylko produkcja,
-`APP_RATE_LIMIT_ENABLED=true`: 600 zapytań `/api/**` na minutę, 30 rejestracji na 10 min).
+`INVALID`, `UNAUTHORIZED` (401), `NOT_FOUND` (404), `RATE_LIMITED` (429; logowanie admina: 5 prób/minutę na IP
+i 5 prób/minutę na konto, także przy zmianie adresu IP;
+globalny limit API tylko gdy `APP_RATE_LIMIT_ENABLED=true`: 600 zapytań `/api/**` na minutę, 30 rejestracji na 10 min).
 
 Backend: `throw ApiException.conflict(ErrorCode.SHIELDED, "…")` (też `badRequest`, `forbidden`, `notFound`, `unauthorized`).
 Błędy walidacji (`@Valid`), nieczytelny JSON i zły typ parametru → `400 INVALID`; nieznana ścieżka → `404 NOT_FOUND`.
@@ -59,9 +66,14 @@ Pełne definicje: `frontend/src/contracts/types.ts`. Skrót:
 - `Guild { id, name, color, code, members: [{nick, hexCount}], hexCount }`;
 - `Zorek { id: string, nr, name, lat, lng, hex, description, funFact, photo: string|null }` — `photo` to ścieżka `/photos/…`;
 - `VisitResult { accepted, discovered, points, eventBonus, multiplier, balance, revealedUntil }` — `points` za odkrycie
-  (już × mnożnik), `eventBonus` = 20 × mnożnik albo 0, `multiplier` = 1 bez eventu;
+  (już × mnożnik), `eventBonus` = nagroda eventu za pierwszą wizytę danego gracza albo 0, `multiplier` = 1 bez eventu;
 - `RevealedHex { hex, until }`;
-- `GameEvent { hex, multiplier: 2|3|5, startsAt, endsAt }`;
+- `GameEvent { id, source: SYSTEM|ADMIN, hex, title, description, rewardPoints, multiplier: 1|2|3|5, startsAt, endsAt }`;
+- `AdminSession { token, expiresAt }`; token jest losowy i w bazie przechowywany wyłącznie jako hash.
+- `AdminEvent { id, hex, title, description, rewardPoints, startsAt, endsAt, status, createdAt, updatedAt, cancelledAt }`;
+- `AdminEventRequest { hex, title, description, rewardPoints, startsAt, endsAt }`; nagroda jest nieujemna, czas UTC,
+  panel `/admin` pokazuje i przyjmuje czas w `Europe/Warsaw`; event nie może kolidować na tym samym heksie z innym
+  eventem (systemowym ani admina). Event admina przyznaje `rewardPoints` raz na gracza/event.
 - `OwnedHex { hex, path: "INCOME"|"DEFENSE"|null, level, incomePerHour, defense, damage, shieldUntil, claimedAt }`;
 - `TerritoryHex { hex, guild: GuildRef|null, ownerNick: string|null, path, level, defense, damage, shieldUntil }` —
   `ownerNick` tylko dla heksów własnej gildii (i własnych), inaczej `null` (R17);
@@ -90,8 +102,12 @@ Interfejsy w `frontend/src/contracts/game.ts`. B dostarcza, C używa (C4 podmien
 ## 4. Baza danych
 Schemat bazowy: `backend/src/main/resources/db/migration/V1__schema.sql` (własność: główna). Tabele:
 `guilds`, `players` (`token_hash` = SHA-256 hex, `balance`/`total` jako `double precision`), `player_last_hex`, `visits`,
-`event_claims` (`event_hour` = epoch-hour startu eventu), `zorek_collections`, `owned_hexes` (`settled_at` = do kiedy
+`event_claims` (`event_id` = stabilny identyfikator eventu), `zorek_collections`, `owned_hexes` (`settled_at` = do kiedy
 rozliczono przychód).
+
+Konto admina jest tworzone przy starcie z `ADMIN_USERNAME` i `ADMIN_PASSWORD` (oba puste wyłączają panel; hasło min.
+12 znaków); sesja trwa domyślnie 8 godzin (`ADMIN_SESSION_HOURS`). Hasło jest hashowane, token sesji w bazie jest
+przechowywany jako hash. Logowanie ma limit 5 prób/minutę na adres IP.
 
 Kolejne migracje (`spring.flyway.out-of-order=true`):
 - A → `V1_1NN__opis.sql` (np. `V1_101__visits_index.sql`);
