@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#09151c">
+  <title>Rozświetl Żory — prezentacja</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f3f5e9;
+      --muted: #a4b3b0;
+      --night: #09151c;
+      --panel: #10232b;
+      --line: #24404a;
+      --lime: #d3f36b;
+      --cyan: #62d9ce;
+      --orange: #ffb56b;
+      --pink: #f28aa5;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      background: var(--night);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 82% 18%, rgba(98, 217, 206, .10), transparent 30%),
+        radial-gradient(ellipse at 6% 96%, rgba(211, 243, 107, .08), transparent 28%),
+        var(--night);
+    }
+
+    .deck { width: 100%; height: 100%; }
+
+    .slide {
+      display: none;
+      position: relative;
+      width: min(100vw, 177.7778vh);
+      height: min(100vh, 56.25vw);
+      min-height: 0;
+      margin: auto;
+      padding: 5.3% 6.1% 4.5%;
+      overflow: hidden;
+      isolation: isolate;
+      background:
+        radial-gradient(ellipse at 100% 0%, rgba(98, 217, 206, .08), transparent 36%),
+        linear-gradient(145deg, rgba(16, 35, 43, .52), rgba(9, 21, 28, .12) 58%);
+    }
+
+    .slide.active { display: flex; flex-direction: column; }
+
+    .slide::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      right: -9%;
+      bottom: -34%;
+      width: 45%;
+      aspect-ratio: 1;
+      border: 1px solid rgba(98, 217, 206, .09);
+      border-radius: 50%;
+      box-shadow: 0 0 0 36px rgba(98, 217, 206, .018), 0 0 0 72px rgba(98, 217, 206, .014);
+    }
+
+    .topline, .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: clamp(10px, 1.05vw, 15px);
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .topline { margin-bottom: auto; }
+    .brand { display: flex; align-items: center; gap: .65em; color: var(--ink); font-weight: 750; letter-spacing: .06em; }
+    .brand-mark { width: 1em; height: 1em; background: var(--lime); clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
+    .eyebrow { color: var(--lime); font-weight: 700; }
+
+    h1, h2, h3, p { margin: 0; }
+    h1, h2 { font-weight: 760; letter-spacing: -.045em; line-height: .98; }
+    h1 { max-width: 9.5em; font-size: clamp(50px, 7.2vw, 104px); }
+    h2 { max-width: 14em; font-size: clamp(38px, 5.3vw, 76px); }
+    h3 { font-size: clamp(20px, 2.25vw, 32px); line-height: 1.1; letter-spacing: -.025em; }
+    p { color: var(--muted); font-size: clamp(16px, 1.75vw, 25px); line-height: 1.4; }
+
+    .accent { color: var(--lime); }
+    .cyan { color: var(--cyan); }
+    .orange { color: var(--orange); }
+    .pink { color: var(--pink); }
+    .subhead { max-width: 28em; margin-top: 1.1em; font-size: clamp(19px, 2.2vw, 31px); color: var(--ink); }
+    .footer { margin-top: auto; letter-spacing: .08em; }
+    .footer .page { color: var(--lime); font-weight: 700; }
+
+    .hero {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      flex: 1;
+      padding: 6% 0 4%;
+    }
+
+    .hero .hero-caption { margin-top: 1.4em; max-width: 27em; }
+    .hero .wordmark { margin-bottom: 1.3em; font-size: clamp(12px, 1.2vw, 17px); }
+    .hero-art {
+      position: absolute;
+      right: 0;
+      top: 50%;
+      width: 39%;
+      transform: translateY(-45%);
+      opacity: .96;
+    }
+
+    .section-heading { margin: 5.5% 0 3.5%; }
+    .section-heading p { max-width: 32em; margin-top: 1em; }
+    .columns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5%; margin-top: 2%; }
+    .card {
+      position: relative;
+      min-height: 190px;
+      padding: 7% 7% 8%;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(16, 35, 43, .92), rgba(16, 35, 43, .50));
+    }
+    .card .number { display: inline-flex; align-items: center; justify-content: center; width: 2.2em; height: 2.2em; margin-bottom: 1.3em; border: 1px solid var(--line); border-radius: 50%; color: var(--lime); font-weight: 750; }
+    .card p { margin-top: .75em; font-size: clamp(14px, 1.35vw, 19px); }
+
+    .big-quote { max-width: 13em; margin-top: auto; margin-bottom: auto; font-size: clamp(42px, 6.3vw, 90px); line-height: 1.02; letter-spacing: -.05em; font-weight: 760; }
+    .big-quote span { color: var(--lime); }
+
+    .loop { display: grid; grid-template-columns: repeat(4, 1fr); align-items: stretch; gap: 1.5%; margin-top: 4%; }
+    .loop-step { position: relative; min-height: 220px; padding: 9% 8%; border: 1px solid var(--line); border-radius: 18px; background: rgba(16, 35, 43, .72); }
+    .loop-step:not(:last-child)::after { content: "→"; position: absolute; z-index: 1; right: -14%; top: 42%; color: var(--lime); font-size: 30px; }
+    .loop-step b { display: block; margin-bottom: 1.25em; color: var(--lime); font-size: clamp(11px, 1.2vw, 17px); letter-spacing: .1em; }
+    .loop-step p { margin-top: .75em; font-size: clamp(14px, 1.35vw, 19px); }
+    .micro-note { margin-top: 3%; font-size: clamp(12px, 1.2vw, 17px); }
+
+    .split { display: grid; grid-template-columns: 1.02fr .98fr; gap: 8%; align-items: center; flex: 1; }
+    .stat { display: flex; align-items: baseline; gap: .22em; margin: .16em 0; color: var(--lime); font-size: clamp(84px, 15vw, 210px); font-weight: 790; line-height: .9; letter-spacing: -.09em; }
+    .stat small { font-size: .29em; letter-spacing: -.03em; color: var(--ink); }
+    .collection { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; transform: rotate(-4deg); }
+    .card-tile { display: grid; place-items: center; aspect-ratio: .78; border: 1px solid rgba(211, 243, 107, .36); border-radius: 10px; background: linear-gradient(150deg, rgba(211, 243, 107, .18), rgba(98, 217, 206, .04)); }
+    .card-tile:nth-child(3n) { border-color: rgba(98, 217, 206, .48); background: linear-gradient(150deg, rgba(98, 217, 206, .2), rgba(98, 217, 206, .03)); }
+    .card-tile:nth-child(4n) { border-color: rgba(255, 181, 107, .45); background: linear-gradient(150deg, rgba(255, 181, 107, .18), rgba(255, 181, 107, .02)); }
+    .card-tile span { width: 34%; aspect-ratio: 1; border: 1px solid currentColor; border-radius: 50% 50% 46% 46%; color: var(--lime); opacity: .8; }
+    .card-tile:nth-child(3n) span { color: var(--cyan); }
+    .card-tile:nth-child(4n) span { color: var(--orange); }
+
+    .territory { position: relative; min-height: 300px; display: grid; place-items: center; }
+    .hex-grid { display: grid; grid-template-columns: repeat(5, 76px); gap: 6px; transform: rotate(-12deg); }
+    .hex {
+      width: 76px; height: 86px; display: grid; place-items: center;
+      background: #19313a;
+      clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+      color: var(--muted); font-size: 12px;
+    }
+    .hex:nth-child(5n + 1), .hex:nth-child(5n + 2) { background: rgba(211, 243, 107, .24); color: var(--lime); }
+    .hex:nth-child(7n + 3) { background: rgba(98, 217, 206, .23); color: var(--cyan); }
+    .hex:nth-child(6), .hex:nth-child(11), .hex:nth-child(16) { transform: translateY(43px); }
+    .hex:nth-child(3), .hex:nth-child(14) { background: rgba(242, 138, 165, .20); color: var(--pink); }
+    .territory-label { position: absolute; right: 0; bottom: 3%; padding: 1em 1.3em; border: 1px solid var(--line); border-radius: 12px; background: var(--night); color: var(--muted); font-size: 14px; }
+
+    .value-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4%; margin: 2% 0 3%; }
+    .value-card { min-height: 240px; padding: 8%; border-top: 2px solid var(--lime); background: linear-gradient(180deg, rgba(16, 35, 43, .72), transparent); }
+    .value-card:nth-child(2) { border-color: var(--cyan); }
+    .value-card:nth-child(3) { border-color: var(--orange); }
+    .value-card .tag { margin-bottom: 1.6em; color: var(--lime); font-size: 12px; font-weight: 750; letter-spacing: .11em; text-transform: uppercase; }
+    .value-card:nth-child(2) .tag { color: var(--cyan); }
+    .value-card:nth-child(3) .tag { color: var(--orange); }
+    .value-card p { margin-top: .8em; font-size: clamp(14px, 1.35vw, 19px); }
+    .truth-note { padding: .8em 1em; border-left: 2px solid var(--orange); color: var(--muted); font-size: clamp(12px, 1.2vw, 17px); }
+
+    .tech-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 6%; align-items: center; flex: 1; }
+    .stack { display: grid; gap: 11px; }
+    .stack-row { display: flex; align-items: center; gap: 1em; padding: 1em 1.2em; border: 1px solid var(--line); border-radius: 12px; background: rgba(16, 35, 43, .7); }
+    .stack-row i { width: .75em; height: .75em; flex: 0 0 auto; border-radius: 50%; background: var(--lime); }
+    .stack-row:nth-child(2) i { background: var(--cyan); }
+    .stack-row:nth-child(3) i { background: var(--orange); }
+    .stack-row b { font-size: clamp(14px, 1.4vw, 20px); }
+    .stack-row span { margin-left: auto; color: var(--muted); font-size: clamp(11px, 1vw, 15px); }
+    .privacy-box { margin-top: 2%; padding: 5%; border-radius: 16px; background: rgba(211, 243, 107, .08); }
+    .privacy-box strong { display: block; margin-bottom: .45em; color: var(--lime); font-size: clamp(15px, 1.5vw, 21px); }
+    .privacy-box p { font-size: clamp(13px, 1.2vw, 17px); }
+
+    .close-slide { align-items: flex-start; justify-content: center; }
+    .close-slide h2 { max-width: 10em; font-size: clamp(48px, 7.4vw, 106px); }
+    .close-slide .subhead { margin-top: 1.4em; }
+    .ask { display: inline-flex; align-items: center; gap: .8em; margin-top: 3em; padding: .9em 1.2em; border-radius: 999px; background: var(--lime); color: var(--night); font-size: clamp(13px, 1.4vw, 20px); font-weight: 750; }
+    .ask::after { content: "↗"; font-size: 1.2em; }
+
+    .notes {
+      display: none;
+      position: absolute;
+      z-index: 5;
+      right: 4%;
+      bottom: 10%;
+      width: min(430px, 36%);
+      padding: 1.2em 1.4em;
+      border: 1px solid rgba(211, 243, 107, .5);
+      border-radius: 14px;
+      background: rgba(6, 15, 20, .96);
+      box-shadow: 0 18px 60px rgba(0, 0, 0, .35);
+      color: var(--ink);
+      font-size: clamp(13px, 1.2vw, 17px);
+      line-height: 1.5;
+    }
+    .notes.visible { display: block; }
+    .notes b { display: block; margin-bottom: .5em; color: var(--lime); }
+
+    .controls {
+      position: fixed;
+      z-index: 10;
+      right: 20px;
+      bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px;
+      border: 1px solid rgba(164, 179, 176, .25);
+      border-radius: 999px;
+      background: rgba(9, 21, 28, .82);
+      backdrop-filter: blur(12px);
+    }
+    .controls button { width: 36px; height: 36px; border: 0; border-radius: 50%; background: transparent; color: var(--ink); font-size: 19px; cursor: pointer; }
+    .controls button:hover { background: rgba(211, 243, 107, .14); }
+    .controls .counter { min-width: 54px; color: var(--muted); font-size: 13px; text-align: center; }
+    .progress { position: fixed; z-index: 11; top: 0; left: 0; height: 3px; width: 0; background: var(--lime); transition: width .25s ease; }
+    .help { position: fixed; z-index: 10; left: 20px; bottom: 24px; color: rgba(164, 179, 176, .72); font-size: 11px; letter-spacing: .04em; }
+
+    @media (max-width: 760px) {
+      .slide { width: 100vw; height: 100vh; padding: 7% 6%; }
+      .hero-art { right: -10%; top: auto; bottom: 4%; width: 55%; opacity: .55; }
+      .columns, .value-grid { grid-template-columns: 1fr; }
+      .card, .value-card { min-height: 0; padding: 4%; }
+      .card .number { margin-bottom: .4em; }
+      .loop { grid-template-columns: repeat(2, 1fr); }
+      .loop-step { min-height: 0; padding: 6%; }
+      .loop-step:not(:last-child)::after { display: none; }
+      .split, .tech-layout { grid-template-columns: 1fr; gap: 4%; }
+      .collection { width: 55%; margin: 0 auto; }
+      .territory { min-height: 220px; transform: scale(.75); }
+      .notes { width: 88%; right: 6%; bottom: 12%; }
+      .help { display: none; }
+    }
+
+    @media print {
+      @page { size: 13.333in 7.5in; margin: 0; }
+      html, body { width: 13.333in; height: auto; overflow: visible; background: var(--night) !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .deck { width: 13.333in; height: auto; }
+      .slide, .slide.active {
+        display: flex !important;
+        width: 13.333in;
+        height: 7.5in;
+        margin: 0;
+        padding: .4in .82in .34in;
+        page-break-after: always;
+        break-after: page;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+      .slide:last-child { page-break-after: auto; break-after: auto; }
+      .controls, .help, .progress, .notes { display: none !important; }
+      h1 { font-size: 67pt; }
+      h2 { font-size: 52pt; }
+      h3 { font-size: 22pt; }
+      p { font-size: 16pt; }
+      .topline, .footer { font-size: 9pt; }
+      .card p, .loop-step p, .value-card p, .privacy-box p { font-size: 12pt; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress" id="progress"></div>
+  <main class="deck" aria-label="Prezentacja projektu Rozświetl Żory">
+    <section class="slide active" aria-label="Slajd 1">
+      <div class="topline">
+        <div class="brand"><span class="brand-mark"></span> Rozświetl Żory</div>
+        <span class="eyebrow">Gra terenowa dla miasta</span>
+      </div>
+      <div class="hero">
+        <div class="wordmark eyebrow">MVP · HACKATHON · ŻORY</div>
+        <h1>Miasto zaczyna się <span class="accent">za drzwiami.</span></h1>
+        <p class="hero-caption">Zamieniamy spacer po Żorach w przygodę, kolekcję i wspólną grę o miejskie terytorium.</p>
+        <svg class="hero-art" viewBox="0 0 520 470" role="img" aria-label="Heksy mapy połączone ścieżką">
+          <g fill="none" stroke="#28464d" stroke-width="2">
+            <path d="M92 80 152 45 212 80 212 150 152 185 92 150Z"/>
+            <path d="M212 80 272 45 332 80 332 150 272 185 212 150Z"/>
+            <path d="M332 80 392 45 452 80 452 150 392 185 332 150Z"/>
+            <path d="M32 185 92 150 152 185 152 255 92 290 32 255Z"/>
+            <path d="M152 185 212 150 272 185 272 255 212 290 152 255Z"/>
+            <path d="M272 185 332 150 392 185 392 255 332 290 272 255Z"/>
+            <path d="M392 185 452 150 512 185 512 255 452 290 392 255Z"/>
+            <path d="M92 290 152 255 212 290 212 360 152 395 92 360Z"/>
+            <path d="M212 290 272 255 332 290 332 360 272 395 212 360Z"/>
+            <path d="M332 290 392 255 452 290 452 360 392 395 332 360Z"/>
+          </g>
+          <g fill="#d3f36b" fill-opacity=".18" stroke="#d3f36b" stroke-opacity=".65" stroke-width="2">
+            <path d="M212 80 272 45 332 80 332 150 272 185 212 150Z"/>
+            <path d="M152 185 212 150 272 185 272 255 212 290 152 255Z"/>
+            <path d="M332 290 392 255 452 290 452 360 392 395 332 360Z"/>
+          </g>
+          <path d="M130 320 C168 292 160 235 215 220 S272 127 306 120 S384 130 413 102" fill="none" stroke="#62d9ce" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 12"/>
+          <circle cx="130" cy="320" r="8" fill="#62d9ce"/>
+          <circle cx="413" cy="102" r="10" fill="#d3f36b"/>
+          <circle cx="413" cy="102" r="20" fill="none" stroke="#d3f36b" stroke-opacity=".55"/>
+        </svg>
+      </div>
+      <div class="footer"><span>Odkrywaj · zbieraj · przejmuj</span><span class="page">01 / 08</span></div>
+      <aside class="notes" hidden><b>Powiedz</b>Rozświetl Żory to mobilna gra terenowa, która zamienia prawdziwe ulice miasta w planszę. Chcemy, żeby powodem kolejnego spaceru była nie tylko trasa, ale też odkrywanie miejsc i wspólna zabawa.</aside>
+    </section>
+
+    <section class="slide" aria-label="Slajd 2">
+      <div class="topline"><div class="brand"><span class="brand-mark"></span> Rozświetl Żory</div><span>01 · Pomysł</span></div>
+      <div class="section-heading">
+        <div class="eyebrow">MIASTO JAKO PLANSZA</div>
+        <h2>Zwykły spacer.<br><span class="accent">Niezwykła misja.</span></h2>
+        <p>Każdy krok może odsłonić fragment mapy, dać punkty i przybliżyć do przejęcia kolejnego kawałka Żor.</p>
+      </div>
+      <div class="columns">
+        <article class="card"><span class="number">01</span><h3>Rusz się</h3><p>Postęp w grze zaczyna się od prawdziwego spaceru i lokalizacji gracza.</p></article>
+        <article class="card"><span class="number">02</span><h3>Odkryj</h3><p>Mapa z mgłą zmienia się wraz z graczem — miasto odsłania się heks po heksie.</p></article>
+        <article class="card"><span class="number">03</span><h3>Zostaw ślad</h3><p>Zdobywaj punkty, kolekcjonuj Żorki i buduj pozycję swojej gildii.</p></article>
+      </div>
+      <div class="footer"><span>Nie oglądaj miasta z boku. Wejdź do gry.</span><span class="page">02 / 08</span></div>
+      <aside class="notes" hidden><b>Powiedz</b>Nie dokładamy kolejnego ekranu do codzienności — ekran ma zachęcić, by odłożyć telefon i wyjść. Rozgrywka reaguje na rzeczywistą obecność w mieście, a nie na samo klikanie w menu.</aside>
+    </section>
+
+    <section class="slide" aria-label="Slajd 3">
+      <div class="topline"><div class="brand"><span class="brand-mark"></span> Rozświetl Żory</div><span>02 · Pętla gry</span></div>
+      <div class="section-heading">
+        <div class="eyebrow">PROSTY POWÓD, ŻEBY IŚĆ DALEJ</div>
+        <h2>Odkrywaj. Zdobywaj.<br><span class="accent">Rozświetlaj.</span></h2>
+      </div>
+      <div class="loop">
+        <article class="loop-step"><b>01 · IDŹ</b><h3>Włącz mapę</h3><p>Gra korzysta z lokalizacji podczas aktywnej sesji.</p></article>
+        <article class="loop-step"><b>02 · ODKRYJ</b><h3>Rozświetl heks</h3><p>Odwiedzony fragment miasta odsłania się spod mgły.</p></article>
+        <article class="loop-step"><b>03 · ZDOBĄDŹ</b><h3>Zbieraj punkty</h3><p>Nowe odkrycie daje punkty; event może zwielokrotnić nagrodę.</p></article>
+        <article class="loop-step"><b>04 · ZOSTAŃ</b><h3>Przejmij teren</h3><p>Zdobywaj heksy i rozwijaj wspólne terytorium gildii.</p></article>
+      </div>
+      <p class="micro-note">Mechanika odkrywania i punkty są powiązane z wizytą w mieście — nowa wizyta po 12 godzinach ponownie rozświetla heks.</p>
+      <div class="footer"><span>Krótka pętla gry · długie miejskie trasy</span><span class="page">03 / 08</span></div>
+      <aside class="notes" hidden><b>Powiedz</b>Rdzeń gry jest łatwy do zrozumienia: idę, odkrywam, zdobywam, przejmuję. Mgła wraca po 12 godzinach, więc ta sama okolica może dać powód do kolejnego spaceru. Eventy zwiększają nagrody w wybranych miejscach.</aside>
+    </section>
+
+    <section class="slide" aria-label="Slajd 4">
+      <div class="topline"><div class="brand"><span class="brand-mark"></span> Rozświetl Żory</div><span>03 · Lokalna tożsamość</span></div>
+      <div class="split">
+        <div>
+          <div class="eyebrow">ŻORY SĄ BOHATEREM GRY</div>
+          <div class="stat">32 <small>Żorki</small></div>
+          <h2>Miejskie punkty<br><span class="accent">z historią.</span></h2>
+          <p class="subhead">Odwiedź, odbierz postać i uzupełnij kolekcję. Każdy Żorek prowadzi gracza do konkretnego miejsca na mapie.</p>
+          <p class="micro-note">Pierwszy odbiór dodaje kartę do kolekcji; Żorka można ponownie odwiedzić po 12 godzinach.</p>
+        </div>
+        <div class="collection" aria-label="Ilustracja kolekcji kart Żorków">
+          <div class="card-tile"><span></span></div><div class="card-tile"><span></span></div><div class="card-tile"><span></span></div><div class="card-tile"><span></span></div>
+          <div class="card-tile"><span></span></div><div class="card-tile"><span></span></div><div class="card-tile"><span></span></div><div class="card-tile"><span></span></div>
+          <div class="card-tile"><span></span></div><div class="card-tile"><span></span></div><div class="card-tile"><span></span></div><div class="card-tile"><span></span></div>
+          <div class="card-tile"><span></span></div><div class="card-tile"><span></span></div><div class="card-tile"><span></span></div><div class="card-tile"><span></span></div>
+        </div>
+      </div>
+      <div class="footer"><span>Lokalny szlak staje się kolekcją, a kolekcja — celem.</span><span class="page">04 / 08</span></div>
+      <aside class="notes" hidden><b>Powiedz</b>Naszym wyróżnikiem nie jest sama mapa ani punkty, tylko lokalny kontekst. Żorki osadzają grę w Żorach: odwiedzanie miejsc łączy się z kolekcjonowaniem 32 postaci. To naturalny sposób, żeby poznawać miasto przez jego własne symbole.</aside>
+    </section>
+
+    <section class="slide" aria-label="Slajd 5">
+      <div class="topline"><div class="brand"><span class="brand-mark"></span> Rozświetl Żory</div><span>04 · Społeczność</span></div>
+      <div class="split">
+        <div>
+          <div class="eyebrow">NIE GRASZ SAM</div>
+          <h2 class="big-quote">Żory stają się <span>polem gry</span> dla całej gildii.</h2>
+          <p class="subhead">Zbierz znajomych, przejmujcie heksy i wspólnie budujcie pozycję w rankingu.</p>
+          <p class="micro-note">Rywalizacja o cudze terytorium wymaga obecności w danym miejscu.</p>
+        </div>
+        <div class="territory" aria-label="Schemat terytoriów gildii na mapie heksów">
+          <div class="hex-grid">
+            <span class="hex">R</span><span class="hex">R</span><span class="hex">·</span><span class="hex">B</span><span class="hex">B</span>
+            <span class="hex">R</span><span class="hex">R</span><span class="hex">·</span><span class="hex">B</span><span class="hex">B</span>
+            <span class="hex">·</span><span class="hex">R</span><span class="hex">·</span><span class="hex">B</span><span class="hex">·</span>
+            <span class="hex">·</span><span class="hex">·</span><span class="hex">·</span><span class="hex">·</span><span class="hex">·</span>
+          </div>
+          <div class="territory-label"><span class="pink">●</span> rywalizacja &nbsp; <span class="cyan">●</span> gildie</div>
+        </div>
+      </div>
+      <div class="footer"><span>Wspólna mapa · wspólny cel · przyjazna rywalizacja</span><span class="page">05 / 08</span></div>
+      <aside class="notes" hidden><b>Powiedz</b>Gra zyskuje, gdy dołączają znajomi. Gildie kontrolują terytorium swoich członków, a rywalizacja nie jest abstrakcyjnym wynikiem — dzieje się w konkretnym miejscu, na mapie miasta.</aside>
+    </section>
+
+    <section class="slide" aria-label="Slajd 6">
+      <div class="topline"><div class="brand"><span class="brand-mark"></span> Rozświetl Żory</div><span>05 · Wartość dla miasta</span></div>
+      <div class="section-heading">
+        <div class="eyebrow">JEDNA GRA · KILKA KORZYŚCI</div>
+        <h2>Więcej niż punkty<br><span class="accent">na mapie.</span></h2>
+      </div>
+      <div class="value-grid">
+        <article class="value-card"><div class="tag">Dla mieszkańców</div><h3>Powód, by wyjść</h3><p>Ruch, odkrywanie lokalnych miejsc i wspólna zabawa ze znajomymi.</p></article>
+        <article class="value-card"><div class="tag">Dla miasta</div><h3>Nowy kanał dotarcia</h3><p>Mechanika eventów może w przyszłości wspierać miejskie inicjatywy i kierować graczy w wybrane miejsca.</p></article>
+        <article class="value-card"><div class="tag">Dla partnerów</div><h3>Lokalna współpraca</h3><p>Możliwy kierunek: czasowe kampanie i wydarzenia tworzone wspólnie z lokalnymi organizatorami.</p></article>
+      </div>
+      <div class="truth-note">MVP ma eventy jako mechanikę rozgrywki. Panel do samodzielnego tworzenia kampanii przez miasto lub firmy to potencjał dalszego rozwoju.</div>
+      <div class="footer"><span>Gra łączy ludzi z miejscami — i może łączyć miejsca z wydarzeniami.</span><span class="page">06 / 08</span></div>
+      <aside class="notes" hidden><b>Powiedz</b>Dla mieszkańca wartością jest aktywność i poznawanie Żor. Dla miasta i lokalnych organizatorów widzimy potencjał w kierowaniu uwagi na wydarzenia i miejsca. Ważne: w obecnym MVP eventy są częścią gry; narzędzie do tworzenia kampanii partnerskich jest pomysłem na następny etap, nie gotową funkcją.</aside>
+    </section>
+
+    <section class="slide" aria-label="Slajd 7">
+      <div class="topline"><div class="brand"><span class="brand-mark"></span> Rozświetl Żory</div><span>06 · Działające MVP</span></div>
+      <div class="tech-layout">
+        <div>
+          <div class="eyebrow">POMYSŁ ZAMIENIONY W PRODUKT</div>
+          <h2>Gra działa<br><span class="accent">od mapy po serwer.</span></h2>
+          <p class="subhead">Mobilna aplikacja webowa łączy GPS, odkrywanie miasta i wspólny stan gry.</p>
+          <div class="privacy-box"><strong>Prywatność w projekcie</strong><p>Klient wysyła identyfikator odwiedzonego heksa i dokładność pomiaru — nie surowe współrzędne GPS.</p></div>
+        </div>
+        <div class="stack" aria-label="Warstwy technologiczne MVP">
+          <div class="stack-row"><i></i><b>Przeglądarka</b><span>React · TypeScript · mapa</span></div>
+          <div class="stack-row"><i></i><b>Silnik gry</b><span>Spring Boot · API · reguły</span></div>
+          <div class="stack-row"><i></i><b>Stan świata</b><span>PostgreSQL · dane miasta</span></div>
+          <p class="micro-note">Prawdziwy GPS lub wbudowana symulacja lokalizacji do demonstracji.</p>
+        </div>
+      </div>
+      <div class="footer"><span>Działające MVP, gotowe do pokazania i dalszego rozwijania.</span><span class="page">07 / 08</span></div>
+      <aside class="notes" hidden><b>Powiedz</b>To nie jest wyłącznie makieta: projekt ma frontend, backend, bazę i działającą pętlę gry. Do pokazu można użyć GPS albo symulatora, więc mechanikę da się zaprezentować także bez przemierzania miasta w trakcie pitchu. Od początku ograniczamy przesyłane dane lokalizacyjne do identyfikatora heksa.</aside>
+    </section>
+
+    <section class="slide close-slide" aria-label="Slajd 8">
+      <div class="topline"><div class="brand"><span class="brand-mark"></span> Rozświetl Żory</div><span>07 · Następny krok</span></div>
+      <div class="hero">
+        <div class="eyebrow">WIĘCEJ RUCHU. WIĘCEJ ODKRYWANIA.</div>
+        <h2>Rozświetlmy<br><span class="accent">Żory razem.</span></h2>
+        <p class="subhead">Zacznijmy od miejskiego pilotażu i sprawdźmy, dokąd zaprowadzi nas wspólna gra.</p>
+        <div class="ask">Odkrywaj · zbieraj · przejmuj</div>
+      </div>
+      <div class="footer"><span>Dziękujemy</span><span class="page">08 / 08</span></div>
+      <aside class="notes" hidden><b>Powiedz</b>Nasza prośba jest prosta: dajmy tej idei szansę w realnym mieście. Zacznijmy od pilotażu, poznajmy reakcję mieszkańców i razem wybierzmy miejsca oraz wydarzenia, które warto rozświetlić.</aside>
+    </section>
+  </main>
+
+  <div class="help">← → następny slajd · F pełny ekran · N notatki · P drukuj / PDF</div>
+  <nav class="controls" aria-label="Sterowanie prezentacją">
+    <button id="prev" aria-label="Poprzedni slajd">←</button>
+    <span class="counter" id="counter">01 / 08</span>
+    <button id="next" aria-label="Następny slajd">→</button>
+  </nav>
+  <script>
+    (() => {
+      const slides = [...document.querySelectorAll(".slide")];
+      const counter = document.getElementById("counter");
+      const progress = document.getElementById("progress");
+      let current = 0;
+
+      function show(index) {
+        current = Math.max(0, Math.min(slides.length - 1, index));
+        slides.forEach((slide, i) => {
+          slide.classList.toggle("active", i === current);
+          const note = slide.querySelector(".notes");
+          note.hidden = true;
+          note.classList.remove("visible");
+        });
+        counter.textContent = `${String(current + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`;
+        progress.style.width = `${((current + 1) / slides.length) * 100}%`;
+        history.replaceState(null, "", `#${current + 1}`);
+      }
+
+      document.getElementById("prev").addEventListener("click", () => show(current - 1));
+      document.getElementById("next").addEventListener("click", () => show(current + 1));
+      document.addEventListener("keydown", event => {
+        if (event.key === "ArrowRight" || event.key === " ") show(current + 1);
+        if (event.key === "ArrowLeft") show(current - 1);
+        if (event.key.toLowerCase() === "n") {
+          const note = slides[current].querySelector(".notes");
+          note.hidden = !note.hidden;
+          note.classList.toggle("visible", !note.hidden);
+        }
+        if (event.key.toLowerCase() === "f") document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+        if (event.key.toLowerCase() === "p") window.print();
+      });
+      show(Math.max(0, Math.min(slides.length - 1, Number(location.hash.slice(1)) - 1 || 0)));
+    })();
+  </script>
+</body>
+</html>
