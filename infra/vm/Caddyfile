@@ -1,0 +1,5 @@
+# HTTPS (wymagany przez geolokalizację w Chrome na telefonie). Certyfikat Caddy pobiera sam przy pierwszym wejściu.
+{$DOMAIN} {
+	encode gzip
+	reverse_proxy app:8080
+}

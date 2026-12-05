@@ -1,0 +1,56 @@
+# Produkcja na VM (/opt/rozswietl): PostgreSQL + aplikacja + Caddy (HTTPS od Let's Encrypt).
+# Zmienne z /opt/rozswietl/.env (tworzy deploy.sh, chmod 600, nigdy w repo): POSTGRES_PASSWORD, DOMAIN, APP_TAG.
+# Na zewnątrz wystawione tylko 80/443 (Caddy). Baza i aplikacja są w sieci wewnętrznej compose.
+name: rozswietl
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: rozswietl
+      POSTGRES_USER: rz
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?brak POSTGRES_PASSWORD w .env}
+    # Mała VM (1 GiB RAM): oszczędne ustawienia.
+    command: ["postgres", "-c", "shared_buffers=64MB", "-c", "max_connections=30", "-c", "work_mem=2MB"]
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rz -d rozswietl"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  app:
+    image: rozswietl-zory:${APP_TAG:?brak APP_TAG w .env}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/rozswietl
+      SPRING_DATASOURCE_USERNAME: rz
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?brak POSTGRES_PASSWORD w .env}
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "5"
+      # -Xmx wygrywa z MaxRAMPercentage z Dockerfile; razem z PG i Caddy mieści się w 1 GiB + swap.
+      JAVA_TOOL_OPTIONS: "-Xmx300m -XX:MaxMetaspaceSize=160m -Xss512k -XX:+UseSerialGC"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?brak DOMAIN w .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  db-data:
+  caddy-data:
+  caddy-config:

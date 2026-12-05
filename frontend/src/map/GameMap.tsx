@@ -5,6 +5,7 @@ import type { GameMapProps } from '../contracts/game'
 import type { HexId } from '../contracts/types'
 import { useLocationControls } from '../gps'
 import { getFogHexes, hexToCenter, hexToPolygon } from '../geo'
+import { HexClickSelect } from './HexClickSelect'
 import { MapBounds } from './MapBounds'
 import { PlayerMarker } from './PlayerMarker'
 import { TerritoryLayer } from './TerritoryLayer'
@@ -34,6 +35,7 @@ export function GameMap({ game, selectedHex, onSelectHex }: GameMapProps) {
     <div className="game-map" aria-label="Mapa Żor">
       <MapContainer center={[50.044, 18.692]} zoom={14} minZoom={12} maxBoundsViscosity={1} scrollWheelZoom>
         <MapBounds cells={cells} />
+        <HexClickSelect cells={cells} onSelectHex={onSelectHex} />
         <TileLayer
           attribution="© OpenStreetMap contributors"
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -53,6 +55,7 @@ export function GameMap({ game, selectedHex, onSelectHex }: GameMapProps) {
             key={`zorek-${zorek.id}`}
             center={[zorek.lat, zorek.lng]}
             radius={9}
+            bubblingMouseEvents={false}
             pathOptions={{
               color: '#ffb020',
               fillColor: collected.has(zorek.id) ? '#3ecf8e' : '#ffb020',
@@ -71,6 +74,7 @@ export function GameMap({ game, selectedHex, onSelectHex }: GameMapProps) {
             key={`event-${event.hex}`}
             center={hexToCenter(event.hex)}
             radius={12}
+            bubblingMouseEvents={false}
             pathOptions={{ color: '#ffffff', fillColor: '#e4572e', fillOpacity: 0.95 }}
             eventHandlers={{ click: () => onSelectHex(event.hex) }}
           >

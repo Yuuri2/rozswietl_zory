@@ -1,0 +1,17 @@
+#cloud-config
+# Pierwszy start VM: Docker + compose, 2 GiB swap (VM ma 1 GiB RAM), katalog aplikacji. __VM_USER__ podmienia create-vm.sh.
+package_update: true
+package_upgrade: true
+packages:
+  - docker.io
+  - docker-compose-v2
+swap:
+  filename: /swapfile
+  size: 2147483648
+runcmd:
+  - systemctl enable --now docker
+  - usermod -aG docker __VM_USER__
+  - mkdir -p /opt/rozswietl
+  - chown __VM_USER__:__VM_USER__ /opt/rozswietl
+  - sysctl -w vm.swappiness=10
+  - echo 'vm.swappiness=10' > /etc/sysctl.d/90-swappiness.conf

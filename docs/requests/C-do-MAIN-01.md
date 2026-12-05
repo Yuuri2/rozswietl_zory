@@ -5,4 +5,4 @@ Kontrakt dla `POST /api/guilds` tego kodu nie wymienia.
 **Zmiana:** `docs/CONTRACTS.md`, wiersz `POST /api/guilds`:
 `201 Guild`; `409 NAME_TAKEN`, `409 ALREADY_IN_GUILD`, `409 LIMIT_REACHED` (brak wolnego koloru), `400 INVALID`.
 **Do tego czasu:** kod już działa jak wyżej (test `GuildTest.guildColorsAreUniqueAnd13thGuildGets409`).
-**Status:** OTWARTA
+**Status:** ZROBIONA (sesja główna, 2026-12-05)
