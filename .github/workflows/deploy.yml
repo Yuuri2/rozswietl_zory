@@ -53,8 +53,17 @@ jobs:
           VM_KNOWN_HOSTS: ${{ secrets.VM_KNOWN_HOSTS }}
         run: |
           install -m 700 -d ~/.ssh
-          printf '%s\n' "$VM_SSH_KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
-          printf '%s\n' "$VM_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          # tr -d '\r': klucz wklejony z Windowsa/przeglądarki bywa z CRLF, a OpenSSH go wtedy odrzuca.
+          printf '%s\n' "$VM_SSH_KEY" | tr -d '\r' > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$VM_KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
+          # Sprawdzenie bez wypisywania klucza: pusty sekret, brak linii BEGIN/END albo wklejony .pub.
+          if [ -z "$VM_SSH_KEY" ]; then
+            echo "::error::Sekret VM_SSH_KEY jest pusty. Dodaj go w Settings → Environments → production (nie w Repository secrets)."; exit 1
+          fi
+          if ! ssh-keygen -y -f ~/.ssh/deploy >/dev/null 2>&1; then
+            begin=nie; grep -q '^-----BEGIN OPENSSH PRIVATE KEY-----$' ~/.ssh/deploy && begin=tak
+            echo "::error::VM_SSH_KEY to nie jest poprawny klucz prywatny ($(wc -l < ~/.ssh/deploy) linii, linia BEGIN: $begin). Wklej cały ~/.ssh/rozswietl_deploy (bez .pub), z liniami BEGIN/END."; exit 1
+          fi
           echo "SSH=ssh -i $HOME/.ssh/deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes rz@$VM_HOST" >> "$GITHUB_ENV"
       - if: env.ROLLBACK_TAG == ''
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
