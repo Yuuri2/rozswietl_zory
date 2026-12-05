@@ -9,7 +9,8 @@ services:
       POSTGRES_PASSWORD: rz
       POSTGRES_DB: rz_main
     ports:
-      - "5432:5432"
+      # Tylko localhost: hasło dev rz/rz nie może być dostępne z sieci Wi-Fi (Docker omija ufw; audyt 2026-12-05).
+      - "127.0.0.1:5432:5432"
     volumes:
       - ./scripts/dev-db-init.sql:/docker-entrypoint-initdb.d/10-dev-dbs.sql:ro
       - rz-dev-data:/var/lib/postgresql/data

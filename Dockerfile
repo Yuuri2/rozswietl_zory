@@ -29,4 +29,5 @@ COPY --from=backend /app/app.jar ./app.jar
 USER app
 ENV PORT=8080
 EXPOSE 8080
-ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "/app/app.jar"]
+# --enable-native-access: biblioteka H3 (anty-teleport) ładuje kod natywny; bez flagi JDK 25 ostrzega przy starcie.
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "--enable-native-access=ALL-UNNAMED", "-jar", "/app/app.jar"]

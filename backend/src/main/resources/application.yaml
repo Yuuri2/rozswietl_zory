@@ -21,6 +21,10 @@ game:
   presence-minutes: 2         # słownik: obecność = przyjęta wizyta nie starsza niż 2 min
   visit:
     max-accuracy: 50          # R4: odczyt z accuracy > 50 m jest odrzucany
+    # Anty-teleport (audyt bezpieczeństwa 2026-12-05, docs/security/): zmiana heksa dalej niż sąsiedni wymaga czasu
+    # odległość ≤ 350 m + max-speed-mps × sekundy od ostatniej wizyty. 0 = wyłączone (testy, dev);
+    # produkcja: GAME_VISIT_MAX_SPEED_MPS=20 w infra/vm/docker-compose.yml.
+    max-speed-mps: 0
   player:
     nick-min: 3               # R20
     nick-max: 16

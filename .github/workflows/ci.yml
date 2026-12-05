@@ -1,0 +1,140 @@
+# Testy przy każdym pushu: backend (JUnit + Testcontainers), frontend (Vitest + build), obraz Docker + E2E (Playwright)
+# + skan podatności obrazu (Grype). Wywoływany też przez deploy.yml (upload_image: true → artefakt z obrazem).
+name: CI
+
+on:
+  push:
+    branches: ['**']
+    paths-ignore: ['docs/**', '**/*.md']
+  pull_request:
+  workflow_call:
+    inputs:
+      upload_image:
+        description: Zapisz przetestowany obraz jako artefakt (dla deploy.yml)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - name: Testy backendu (Testcontainers)
+        working-directory: backend
+        run: ./gradlew test --no-daemon
+      - name: Raport testów przy błędzie
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backend-test-report
+          path: backend/build/reports/tests/test
+          retention-days: 7
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - working-directory: frontend
+        run: |
+          npm ci
+          npx vitest run
+          npm run build
+
+  workflows-lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: actionlint
+        run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 -color
+
+  image-e2e:
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Tag obrazu
+        run: echo "TAG=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+      - name: Budowanie obrazu
+        run: docker build -t "rozswietl-zory:$TAG" .
+      - name: Baza i aplikacja (jak na VM, bez Caddy)
+        run: |
+          docker network create ci
+          docker run -d --name db --network ci -e POSTGRES_DB=rozswietl -e POSTGRES_USER=rz \
+            -e POSTGRES_PASSWORD=ci-only-not-secret postgres:16-alpine
+          docker run -d --name app --network ci -p 8080:8080 \
+            -e SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/rozswietl \
+            -e SPRING_DATASOURCE_USERNAME=rz -e SPRING_DATASOURCE_PASSWORD=ci-only-not-secret \
+            "rozswietl-zory:$TAG"
+          for i in $(seq 1 60); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/api/hexes || true)
+            [ "$code" = 200 ] && { echo "aplikacja gotowa po $((i * 3)) s"; exit 0; }
+            sleep 3
+          done
+          docker logs app | tail -80
+          exit 1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+      - name: E2E (Playwright, Chromium)
+        working-directory: e2e
+        env:
+          E2E_BASE_URL: http://localhost:8080
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npx playwright test
+      - name: Raport E2E i logi przy błędzie
+        if: failure()
+        run: docker logs app | tail -200
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report
+          path: e2e/playwright-report
+          retention-days: 7
+      - name: Skan podatności obrazu (Grype; blokuje krytyczne z dostępną poprawką)
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+            anchore/grype@sha256:661583704a253c0448ed63998b5ea2cd9d5a76ee71eedc4aed439b8ce3e93a1c \
+            "rozswietl-zory:$TAG" --only-fixed --fail-on critical
+      - name: Zapis obrazu dla deployu
+        if: inputs.upload_image
+        run: docker save "rozswietl-zory:$TAG" | gzip -1 > image.tar.gz
+      - if: inputs.upload_image
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: image-${{ github.sha }}
+          path: image.tar.gz
+          retention-days: 7
+          compression-level: 0

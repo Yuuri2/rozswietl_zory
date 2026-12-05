@@ -47,6 +47,7 @@ a większe rozmiary bazy kosztują ok. 1,4 $/dobę. VM `Standard_B2ats_v2` z Doc
 - Pamięć sprawdzona lokalnie na tym samym `docker-compose.yml`: app ok. 220 MB, db ok. 50 MB, caddy ok. 20 MB.
 - Kopia bazy przed usunięciem czegokolwiek: `./infra/vm/vm.sh backup` → `~/rozswietl-backup-<data>.sql.gz`.
 - Usunięcie wszystkiego po hackathonie (nieodwracalne): `az group delete -n rg-rozswietl-zory --yes --no-wait`.
+- Kolejne zmiany i deploy z GitHub Actions (workflow „Deploy”, rollback, zdjęcia Żorków): `docs/ZMIANY.md`.
 
 ## Wariant Container Apps (alternatywa): skrypty `infra/azure/`
 Skrypty wykonują kroki niżej. Uruchamia je człowiek po `az login` z katalogu głównego repo:

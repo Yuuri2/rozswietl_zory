@@ -5,6 +5,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -62,6 +63,7 @@ public class VisitService {
 				.single();
 
 		Instant now = clock.instant();
+		rejectTeleport(playerId, request.hex(), now);
 		Instant previousVisit = jdbc.sql("select last_visit from visits where player_id = :playerId and hex = :hex")
 				.param("playerId", playerId)
 				.param("hex", request.hex())
@@ -121,6 +123,32 @@ public class VisitService {
 				.query(Double.class)
 				.single();
 		return new VisitResult(true, discovered, points, eventBonus, multiplier, balance, now.plus(revealDuration));
+	}
+
+	/** Zasięg zmiany heksa bez czekania: sąsiedni heks res 9 (środki ~300 m od siebie) z zapasem. */
+	private static final double FREE_HOP_METERS = 350;
+
+	/**
+	 * Anty-teleport: serwer nie zna współrzędnych (R24), więc porównuje ostatni heks gracza z nowym. Skrypt nie
+	 * „odwiedzi” całego miasta w kilka sekund; gracz z GPS-em przechodzi do sąsiedniego heksa od razu.
+	 */
+	private void rejectTeleport(UUID playerId, String hex, Instant now) {
+		int maxSpeed = game.visit().maxSpeedMps();
+		if (maxSpeed <= 0) {
+			return;
+		}
+		jdbc.sql("select hex, at from player_last_hex where player_id = :playerId")
+				.param("playerId", playerId)
+				.query((rs, row) -> Map.entry(rs.getString("hex"), rs.getTimestamp("at").toInstant()))
+				.optional()
+				.filter(last -> !last.getKey().equals(hex))
+				.ifPresent(last -> {
+					long seconds = Math.max(0, Duration.between(last.getValue(), now).toSeconds());
+					double allowed = FREE_HOP_METERS + (double) maxSpeed * seconds;
+					if (gameData.distanceMeters(last.getKey(), hex) > allowed) {
+						throw ApiException.badRequest(ErrorCode.INVALID, "Zbyt szybka zmiana położenia");
+					}
+				});
 	}
 
 	public Revealed getRevealed(CurrentPlayer player) {

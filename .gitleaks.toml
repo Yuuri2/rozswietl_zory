@@ -1,0 +1,7 @@
+# gitleaks: domyślne reguły + wyjątki. Każdy wyjątek musi mieć uzasadnienie.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Przykładowe odpowiedzi API z kontraktu: fikcyjne tokeny dla trybu mock frontu i testów kontraktu (docs/CONTRACTS.md)"
+paths = ['''^contracts/examples/[^/]+\.json$''']

@@ -3,7 +3,10 @@ package hackathon.ksse.cmbtb.guild;
 import java.security.SecureRandom;
 import java.sql.Timestamp;
 import java.time.Clock;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
@@ -93,7 +96,7 @@ public class GuildService {
 	private String validName(String raw) {
 		String name = raw == null ? "" : raw.strip().replaceAll("\\s+", " ");
 		int length = name.codePointCount(0, name.length());
-		if (length < rules.nameMin() || length > rules.nameMax()) {
+		if (length < rules.nameMin() || length > rules.nameMax() || hasControlOrFormatChars(name)) {
 			throw ApiException.badRequest(ErrorCode.INVALID,
 					"Nazwa gildii musi mieć " + rules.nameMin() + "–" + rules.nameMax() + " znaków");
 		}
@@ -101,6 +104,11 @@ public class GuildService {
 			throw ApiException.badRequest(ErrorCode.INVALID, "Nazwa gildii zawiera niedozwolone słowo");
 		}
 		return name;
+	}
+
+	/** Znaki sterujące i formatujące (bidi U+202E, zero-width U+200B…) pozwalają podszywać się pod inne nazwy. */
+	static boolean hasControlOrFormatChars(String text) {
+		return text.codePoints().anyMatch(c -> Character.isISOControl(c) || Character.getType(c) == Character.FORMAT);
 	}
 
 	/** Blokuje wiersz gracza (równoległe create/join) i sprawdza, że nie jest w gildii. */
@@ -119,12 +127,19 @@ public class GuildService {
 				.param("name", name).query(Boolean.class).single();
 	}
 
+	/**
+	 * Najrzadziej używany kolor z palety (R15); przy remisie pierwszy z palety. Kolor nie musi być unikalny
+	 * (audyt bezpieczeństwa 2026-12-05): 12 kont nie może zablokować zakładania gildii wszystkim.
+	 */
 	private String freeColor() {
-		List<String> used = jdbc.sql("select color from guilds").query(String.class).list();
+		Map<String, Long> used = new HashMap<>();
+		jdbc.sql("select color, count(*) as n from guilds group by color")
+				.query((rs, n) -> Map.entry(rs.getString("color"), rs.getLong("n")))
+				.list()
+				.forEach(entry -> used.put(entry.getKey(), entry.getValue()));
 		return rules.colors().stream()
-				.filter(c -> !used.contains(c))
-				.findFirst()
-				.orElseThrow(() -> ApiException.conflict(ErrorCode.LIMIT_REACHED, "Brak wolnych kolorów gildii"));
+				.min(Comparator.comparingLong(color -> used.getOrDefault(color, 0L)))
+				.orElseThrow();
 	}
 
 	private void insertWithUniqueCode(UUID id, String name, String color) {

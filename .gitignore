@@ -58,3 +58,6 @@ e2e/playwright-report/
 *.tfstate*
 .azure/
 rozswietl-zory-qr.png
+# Kopie bazy (infra/vm/vm.sh backup) i zrzuty SQL
+*.sql.gz
+rozswietl-backup-*

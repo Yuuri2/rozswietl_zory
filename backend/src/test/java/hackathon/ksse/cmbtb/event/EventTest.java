@@ -74,7 +74,7 @@ class EventTest {
 				12,
 				10,
 				2,
-				new GameProperties.Visit(50),
+				new GameProperties.Visit(50, 0),
 				new GameProperties.Player(3, 16),
 				new GameProperties.Events(5, List.of(2, 3, 5), 60, 20),
 				new GameProperties.Zorek(50, 4),

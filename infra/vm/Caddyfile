@@ -1,5 +1,16 @@
 # HTTPS (wymagany przez geolokalizację w Chrome na telefonie). Certyfikat Caddy pobiera sam przy pierwszym wejściu.
+# Nagłówki bezpieczeństwa: audyt 2026-12-05. CSP: kafelki OSM z *.tile.openstreetmap.org; 'unsafe-inline' w style-src,
+# bo Leaflet ustawia atrybuty style. Nowe zewnętrzne źródło (np. zdjęcia z innej domeny) = dopisz je do CSP.
 {$DOMAIN} {
 	encode gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "geolocation=(self), camera=(), microphone=(), payment=(), usb=()"
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.tile.openstreetmap.org; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+		-Server
+	}
 	reverse_proxy app:8080
 }

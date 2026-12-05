@@ -178,6 +178,7 @@ const pl = {
     GUILD_FULL: 'Gildia jest pełna (30 członków).',
     ALREADY_IN_GUILD: 'Już należysz do gildii.',
     INVALID: 'Niepoprawne dane.',
+    RATE_LIMITED: 'Za dużo zapytań. Spróbuj za chwilę.',
     UNAUTHORIZED: 'Sesja wygasła. Załóż konto ponownie.',
     NETWORK: 'Brak połączenia z serwerem.',
     UNKNOWN: 'Coś poszło nie tak. Spróbuj ponownie.',

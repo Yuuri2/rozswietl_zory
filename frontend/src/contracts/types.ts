@@ -161,6 +161,7 @@ export type ErrorCode =
   | 'INVALID'
   | 'UNAUTHORIZED'
   | 'NOT_FOUND'
+  | 'RATE_LIMITED'
 
 export interface ApiErrorBody {
   error: ErrorCode | string

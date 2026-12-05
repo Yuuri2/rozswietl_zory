@@ -7,7 +7,9 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicLong;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,17 +24,32 @@ public class HexIncomeSettler implements IncomeSettler {
 	private final JdbcClient jdbc;
 	private final Clock clock;
 	private final GameProperties game;
+	/**
+	 * Najkrótszy odstęp między rozliczeniami (ms; 0 = zawsze). Każde rozliczenie blokuje wiersze wszystkich graczy,
+	 * więc na produkcji (APP_SETTLE_MIN_INTERVAL_MS=5000) seria GET /api/me, /territory, /ranking nie kolejkuje całej gry.
+	 * Pominięcie jest bezpieczne: przychód liczy się od settled_at, więc nic nie przepada.
+	 */
+	private final long minIntervalMs;
+	private final AtomicLong lastSettledMs = new AtomicLong(Long.MIN_VALUE);
 
-	public HexIncomeSettler(JdbcClient jdbc, Clock clock, GameProperties game) {
+	public HexIncomeSettler(JdbcClient jdbc, Clock clock, GameProperties game,
+			@Value("${app.settle-min-interval-ms:0}") long minIntervalMs) {
 		this.jdbc = jdbc;
 		this.clock = clock;
 		this.game = game;
+		this.minIntervalMs = minIntervalMs;
 	}
 
 	@Override
 	@Transactional
 	public void settleAll() {
 		Instant now = clock.instant();
+		long nowMs = now.toEpochMilli();
+		long last = lastSettledMs.get();
+		// last == MIN_VALUE: jeszcze nie rozliczano (bez tego warunku nowMs - last przepełnia long).
+		if (minIntervalMs > 0 && last != Long.MIN_VALUE && nowMs >= last && nowMs - last < minIntervalMs) {
+			return;
+		}
 		jdbc.sql("select id from players order by id for update")
 				.query(UUID.class)
 				.list();
@@ -66,6 +83,7 @@ public class HexIncomeSettler implements IncomeSettler {
 					.param("hex", hex.hex())
 					.update();
 		}
+		lastSettledMs.set(nowMs);
 	}
 
 	private double accruedIncome(IncomeRow hex, Instant now) {

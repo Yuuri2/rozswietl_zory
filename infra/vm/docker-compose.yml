@@ -3,10 +3,18 @@
 # Na zewnątrz wystawione tylko 80/443 (Caddy). Baza i aplikacja są w sieci wewnętrznej compose.
 name: rozswietl
 
+# Rotacja logów Dockera: spam zapytań nie zapełni dysku 32 GB (audyt 2026-12-05).
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   db:
     image: postgres:16-alpine
     restart: unless-stopped
+    logging: *logging
     environment:
       POSTGRES_DB: rozswietl
       POSTGRES_USER: rz
@@ -24,6 +32,7 @@ services:
   app:
     image: rozswietl-zory:${APP_TAG:?brak APP_TAG w .env}
     restart: unless-stopped
+    logging: *logging
     depends_on:
       db:
         condition: service_healthy
@@ -32,12 +41,21 @@ services:
       SPRING_DATASOURCE_USERNAME: rz
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?brak POSTGRES_PASSWORD w .env}
       SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "5"
+      # Zabezpieczenia z audytu 2026-12-05 (docs/security/AUDYT-2026-12-05.md):
+      # anty-teleport: zmiana heksa dalej niż sąsiedni najszybciej 20 m/s (~72 km/h); 0 wyłącza (np. lokalny test E2E);
+      GAME_VISIT_MAX_SPEED_MPS: ${GAME_VISIT_MAX_SPEED_MPS:-20}
+      # limit zapytań na IP; IP klienta z X-Forwarded-For od Caddy (Tomcat ufa sieciom prywatnym Dockera);
+      APP_RATE_LIMIT_ENABLED: "true"
+      SERVER_FORWARD_HEADERS_STRATEGY: native
+      # rozliczenie przychodu najwyżej co 5 s (blokuje wiersze wszystkich graczy).
+      APP_SETTLE_MIN_INTERVAL_MS: "5000"
       # -Xmx wygrywa z MaxRAMPercentage z Dockerfile; razem z PG i Caddy mieści się w 1 GiB + swap.
       JAVA_TOOL_OPTIONS: "-Xmx300m -XX:MaxMetaspaceSize=160m -Xss512k -XX:+UseSerialGC"
 
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
+    logging: *logging
     depends_on:
       - app
     ports:

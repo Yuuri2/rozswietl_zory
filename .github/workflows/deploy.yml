@@ -1,0 +1,86 @@
+# Ręczny deploy na VM (Actions → Deploy → Run workflow). Nowy deploy: pełne CI na tym commicie → ten sam obraz na VM.
+# Rollback: podaj rollback_tag (obraz, który już jest na VM; ./infra/vm/vm.sh status pokazuje wersje).
+# Sekrety w environment „production” (infra/vm/setup-deploy-key.sh): VM_HOST, VM_SSH_KEY, VM_KNOWN_HOSTS.
+# Klucz CI ma na VM wymuszoną komendę infra/vm/deploy-hook.sh (load, config, up <tag>, status) — bez powłoki.
+name: Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      rollback_tag:
+        description: 'Rollback: TAG obrazu już będącego na VM (7–12 znaków hex). Puste = nowy deploy z wybranej gałęzi.'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    if: inputs.rollback_tag == ''
+    uses: ./.github/workflows/ci.yml
+    with:
+      upload_image: true
+
+  deploy:
+    needs: ci
+    if: always() && (needs.ci.result == 'success' || (needs.ci.result == 'skipped' && inputs.rollback_tag != ''))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: production
+      url: https://${{ vars.VM_HOST || 'rozswietl-2137.francecentral.cloudapp.azure.com' }}
+    env:
+      VM_HOST: ${{ secrets.VM_HOST }}
+      ROLLBACK_TAG: ${{ inputs.rollback_tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Tag
+        run: |
+          tag="${ROLLBACK_TAG:-${GITHUB_SHA::7}}"
+          [[ "$tag" =~ ^[0-9a-f]{7,12}$ ]] || { echo "::error::niedozwolony tag"; exit 1; }
+          [[ -n "$VM_HOST" ]] || { echo "::error::brak sekretu VM_HOST w environment production"; exit 1; }
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+      - name: Klucz SSH (tylko na czas joba)
+        env:
+          VM_SSH_KEY: ${{ secrets.VM_SSH_KEY }}
+          VM_KNOWN_HOSTS: ${{ secrets.VM_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$VM_SSH_KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$VM_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          echo "SSH=ssh -i $HOME/.ssh/deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes rz@$VM_HOST" >> "$GITHUB_ENV"
+      - if: env.ROLLBACK_TAG == ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: image-${{ github.sha }}
+      - name: Wysłanie obrazu i konfiguracji
+        if: env.ROLLBACK_TAG == ''
+        run: |
+          $SSH load < image.tar.gz
+          tar -C infra/vm -cf - docker-compose.yml Caddyfile | $SSH config
+      - name: Przełączenie wersji
+        run: $SSH "up $TAG"
+      - name: Sprawdzenie (HTTPS 200)
+        run: |
+          for _ in $(seq 1 40); do
+            api=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "https://$VM_HOST/api/hexes" || true)
+            front=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "https://$VM_HOST/" || true)
+            if [ "$api" = 200 ] && [ "$front" = 200 ]; then
+              echo "DEPLOY OK: $TAG → https://$VM_HOST" | tee -a "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 5
+          done
+          $SSH status || true
+          echo "::error::aplikacja nie odpowiada 200 (/api/hexes=$api, /=$front). Rollback: Run workflow z rollback_tag"
+          exit 1
+      - name: Usunięcie klucza
+        if: always()
+        run: rm -f ~/.ssh/deploy

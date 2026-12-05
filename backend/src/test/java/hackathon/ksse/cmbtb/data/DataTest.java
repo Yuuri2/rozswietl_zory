@@ -54,6 +54,18 @@ class DataTest {
 				assertThat(grid.cells()).contains(hex));
 	}
 
+	@Test
+	void everyZorekPhotoPointsToAnExistingFileOfAtMost300KbInPhotos() throws IOException {
+		List<Zorek> zorki = readZorki();
+
+		assertThat(zorki).filteredOn(zorek -> zorek.photo() != null).allSatisfy(zorek -> {
+			assertThat(zorek.photo()).matches("/photos/[a-z0-9-]+\\.(webp|jpg|jpeg|png)");
+			try (InputStream input = resource(zorek.photo().substring(1))) {
+				assertThat(input.readAllBytes().length).isLessThanOrEqualTo(300 * 1024);
+			}
+		});
+	}
+
 	private static List<Zorek> readZorki() throws IOException {
 		try (InputStream input = resource("data/zorki.json")) {
 			return MAPPER.readValue(input, new TypeReference<List<Zorek>>() {});

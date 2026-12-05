@@ -23,8 +23,8 @@ case "$cmd" in
   logs) vm_ssh "cd $REMOTE_DIR && docker compose logs --tail 100 ${2:-app}" ;;
   backup)
     out="$HOME/rozswietl-backup-$(date +%Y%m%d-%H%M).sql.gz"
-    vm_ssh "cd $REMOTE_DIR && docker compose exec -T db pg_dump -U rz -d rozswietl" | gzip > "$out"
-    chmod 600 "$out"
+    # umask 077: plik kopii od początku tylko dla właściciela (nicki, skróty tokenów).
+    (umask 077 && vm_ssh "cd $REMOTE_DIR && docker compose exec -T db pg_dump -U rz -d rozswietl" | gzip > "$out")
     echo "Kopia: $out ($(du -h "$out" | cut -f1))" ;;
   rollback)
     tag="${2:?podaj TAG: ./infra/vm/vm.sh rollback <TAG>}"

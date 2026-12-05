@@ -35,6 +35,9 @@ Wizja dalszego rozwoju (nie obowiązuje w MVP): `docs/GRA.md`, wstrzymane wymaga
 - R4. Odkrywanie: `watchPosition` (enableHighAccuracy). Odczyt z accuracy ≤ 50 m daje wizytę w heksie pod graczem.
   Klient wysyła wizytę przy zmianie heksa oraz co 60 s, gdy gracz stoi w tym samym heksie (podtrzymanie obecności).
   Odczyty z accuracy > 50 m są ignorowane.
+  Anty-teleport (audyt bezpieczeństwa 2026-12-05): wizyta w heksie dalszym niż 350 m + `max-speed-mps` × sekundy od
+  ostatniej wizyty jest odrzucana (`400 INVALID`). `game.visit.max-speed-mps`: 0 = wyłączone (domyślnie, testy),
+  produkcja 20 m/s (`infra/vm/docker-compose.yml`).
 - R5 (should). Screen Wake Lock podczas aktywnej sesji. Onboarding mówi: „nie wygaszaj ekranu”.
 
 ### Punkty

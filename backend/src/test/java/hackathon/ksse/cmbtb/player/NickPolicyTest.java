@@ -29,6 +29,13 @@ class NickPolicyTest {
 		assertInvalid("Ala KURWA");
 	}
 
+	@Test
+	void rejectsBidiAndZeroWidthCharactersUsedForImpersonation() {
+		assertInvalid("Ala‮kot");
+		assertInvalid("Al​a");
+		assertInvalid("Ala﻿");
+	}
+
 	private void assertInvalid(String nick) {
 		assertThatThrownBy(() -> NickPolicy.normalizeAndValidate(nick, limits))
 				.isInstanceOf(ApiException.class)

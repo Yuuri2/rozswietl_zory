@@ -25,7 +25,7 @@ final class NickPolicy {
 		String nick = Normalizer.normalize(input.strip(), Normalizer.Form.NFC);
 		int length = nick.codePointCount(0, nick.length());
 		if (length < limits.nickMin() || length > limits.nickMax()
-				|| nick.codePoints().anyMatch(Character::isISOControl)) {
+				|| nick.codePoints().anyMatch(c -> Character.isISOControl(c) || Character.getType(c) == Character.FORMAT)) {
 			throw invalidNick();
 		}
 

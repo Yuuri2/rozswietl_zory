@@ -19,5 +19,7 @@ public enum ErrorCode {
 	ALREADY_IN_GUILD,
 	INVALID,
 	UNAUTHORIZED,
-	NOT_FOUND
+	NOT_FOUND,
+	/** 429: limit zapytań na IP (RateLimitFilter, tylko produkcja). */
+	RATE_LIMITED
 }

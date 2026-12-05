@@ -18,7 +18,8 @@ public record GameProperties(
 		Guild guild,
 		Ranking ranking) {
 
-	public record Visit(int maxAccuracy) {}
+	/** {@code maxSpeedMps}: anty-teleport, największa prędkość między heksami w m/s; 0 = wyłączone. */
+	public record Visit(int maxAccuracy, int maxSpeedMps) {}
 
 	public record Player(int nickMin, int nickMax) {}
 

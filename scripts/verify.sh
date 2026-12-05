@@ -32,9 +32,9 @@ step "Obraz $image"
 docker build -t "$image" "$root"
 
 step "Kontener na porcie $port"
-# Kontener łączy się z bazą dev przez host (rz_main, dev rz/rz).
-docker run -d --name "$name" --add-host=host.docker.internal:host-gateway -p "$port:8080" \
-  -e SPRING_DATASOURCE_URL="jdbc:postgresql://host.docker.internal:5432/rz_main" \
+# Kontener łączy się z bazą dev (rz_main, dev rz/rz). Sieć hosta, bo baza nasłuchuje tylko na 127.0.0.1.
+docker run -d --name "$name" --network host -e SERVER_PORT="$port" \
+  -e SPRING_DATASOURCE_URL="jdbc:postgresql://localhost:5432/rz_main" \
   -e SPRING_DATASOURCE_USERNAME=rz -e SPRING_DATASOURCE_PASSWORD=rz \
   "$image" >/dev/null
 

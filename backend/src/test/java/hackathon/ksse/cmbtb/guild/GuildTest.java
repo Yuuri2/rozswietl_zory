@@ -232,7 +232,7 @@ class GuildTest {
 	}
 
 	@Test
-	void guildColorsAreUniqueAnd13thGuildGets409() throws Exception {
+	void firstTwelveGuildsGetDistinctColorsAnd13thReusesLeastUsedFirstColor() throws Exception {
 		List<String> colors = new ArrayList<>();
 		for (int i = 1; i <= 12; i++) {
 			String body = create(player("Gracz" + i), "Gildia " + i).andExpect(status().isCreated())
@@ -241,9 +241,20 @@ class GuildTest {
 		}
 		assertThat(colors).doesNotHaveDuplicates().containsExactlyInAnyOrderElementsOf(game.guild().colors());
 
+		// Audyt 2026-12-05: paleta 12 kolorów nie blokuje 13. gildii; remis → pierwszy kolor z palety.
 		create(player("Gracz13"), "Gildia 13")
-				.andExpect(status().isConflict())
-				.andExpect(jsonPath("$.error").value("LIMIT_REACHED"));
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.color").value(game.guild().colors().getFirst()));
+	}
+
+	@Test
+	void guildNameWithBidiOrZeroWidthCharactersGives400Invalid() throws Exception {
+		create(player("Ala"), "Żar\u200Bki")
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.error").value("INVALID"));
+		create(player("Bartek"), "Gildia\u202Eakot")
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.error").value("INVALID"));
 	}
 
 	@Test

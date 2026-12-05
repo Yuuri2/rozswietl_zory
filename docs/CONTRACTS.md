@@ -24,7 +24,7 @@ Zmiana kontraktu: prośba w `docs/requests/<OD>-do-MAIN-<nr>.md` z gotowym diffe
 | `GET /api/me` | — | `Me` | `me.json` | A |
 | `GET /api/hexes` | — | `{resolution: 9, cells: string[]}` | `hexes.json` | A |
 | `GET /api/zorki` | — | `Zorek[]` (32, po `nr`) | `zorki.json` | A |
-| `POST /api/visits` | `{hex, accuracy}` | `VisitResult`; `400 INVALID` (accuracy > 50), `400 NOT_IN_CITY` | `visit.json` | A |
+| `POST /api/visits` | `{hex, accuracy}` | `VisitResult`; `400 INVALID` (accuracy > 50 albo zbyt szybka zmiana heksa, gdy `game.visit.max-speed-mps` > 0), `400 NOT_IN_CITY` | `visit.json` | A |
 | `GET /api/me/revealed` | — | `{hexes: RevealedHex[]}` | `revealed.json` | A |
 | `GET /api/events` | — | `GameEvent[]` (aktywne) | `events.json` | A |
 | `POST /api/zorki/{id}/collect` | — | `CollectResult`; `403 NOT_PRESENT`, `409 COOLDOWN` | `collect.json` | A |
@@ -34,7 +34,7 @@ Zmiana kontraktu: prośba w `docs/requests/<OD>-do-MAIN-<nr>.md` z gotowym diffe
 | `POST /api/hexes/{hex}/attack` | `{points}` | `AttackResult`; `409 SHIELDED/SAME_GUILD/NOT_ENOUGH_POINTS/LIMIT_REACHED`, `403 NOT_PRESENT` | `attack.json` | A |
 | `DELETE /api/hexes/{hex}` | — | `204`; `403 NOT_OWNER` | — | A |
 | `GET /api/guilds/mine` | — | `Guild` albo `404 NOT_FOUND` | `guild.json` | C |
-| `POST /api/guilds` | `{name}` | `201 Guild`; `409 NAME_TAKEN`, `409 ALREADY_IN_GUILD`, `409 LIMIT_REACHED` (brak wolnego koloru), `400 INVALID` | `guild.json` | C |
+| `POST /api/guilds` | `{name}` | `201 Guild`; `409 NAME_TAKEN`, `409 ALREADY_IN_GUILD`, `400 INVALID` (kolor: najrzadziej używany z palety, może się powtarzać) | `guild.json` | C |
 | `POST /api/guilds/join` | `{code}` | `Guild`; `409 GUILD_FULL`, `409 ALREADY_IN_GUILD`, `404 NOT_FOUND` | `guild.json` | C |
 | `POST /api/guilds/leave` | — | `204` | — | C |
 | `GET /api/ranking` | — | `Ranking` | `ranking.json` | C |
@@ -44,7 +44,8 @@ Przykład błędu: `error.json`.
 **Kody błędów** (`ErrorCode` w Javie, `ErrorCode` w TS, teksty w `frontend/src/texts/pl.ts`):
 `NOT_PRESENT`, `LIMIT_REACHED`, `NOT_ENOUGH_POINTS`, `SHIELDED`, `SAME_GUILD`, `PATH_LOCKED`, `MAX_LEVEL`, `COOLDOWN`,
 `NOT_FREE`, `NOT_OWNER`, `NOT_IN_CITY`, `NICK_TAKEN`, `NAME_TAKEN`, `GUILD_FULL`, `ALREADY_IN_GUILD`,
-`INVALID`, `UNAUTHORIZED` (401), `NOT_FOUND` (404).
+`INVALID`, `UNAUTHORIZED` (401), `NOT_FOUND` (404), `RATE_LIMITED` (429, limit zapytań na IP; tylko produkcja,
+`APP_RATE_LIMIT_ENABLED=true`: 600 zapytań `/api/**` na minutę, 30 rejestracji na 10 min).
 
 Backend: `throw ApiException.conflict(ErrorCode.SHIELDED, "…")` (też `badRequest`, `forbidden`, `notFound`, `unauthorized`).
 Błędy walidacji (`@Valid`), nieczytelny JSON i zły typ parametru → `400 INVALID`; nieznana ścieżka → `404 NOT_FOUND`.
