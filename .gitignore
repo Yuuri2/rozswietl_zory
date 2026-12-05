@@ -49,3 +49,12 @@ backend/src/main/resources/static/
 e2e/test-results/
 e2e/playwright-report/
 .env
+# Sekrety i artefakty wdrożenia (nigdy w repo)
+.env*
+*.pem
+*.key
+*.pfx
+*.p12
+*.tfstate*
+.azure/
+rozswietl-zory-qr.png

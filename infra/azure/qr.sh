@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Kod QR z adresem aplikacji (krok 9 z docs/AZURE.md): w terminalu i jako PNG.
 # Użycie: ./infra/azure/qr.sh [URL] [plik.png]
-#   bez URL adres pobiera z Azure (wymaga az login); PNG domyślnie: ./rozswietl-zory-qr.png
+#   bez URL adres pobiera z Azure (wymaga az login); PNG domyślnie: ~/rozswietl-zory-qr.png (poza repo)
 # Wymaga qrencode (Debian/Ubuntu: sudo apt install qrencode).
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 
 url="${1:-}"
-png="${2:-rozswietl-zory-qr.png}"
+png="${2:-$HOME/rozswietl-zory-qr.png}"
 if [[ -z "$url" ]]; then
   # shellcheck source=env.sh
   source "$here/env.sh"

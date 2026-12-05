@@ -3,6 +3,9 @@
 # Idempotentny: istniejące zasoby są pomijane, więc po błędzie można uruchomić go ponownie.
 # Użycie: export SUFFIX=4821 (tylko za pierwszym razem); ./infra/azure/setup.sh
 # Potem: ./infra/azure/deploy.sh (pierwszy prawdziwy obraz).
+# Tryb oszczędny (budżet 5–10 USD): baza B1ms + 32 GB (darmowa pula 750 h/mies. na kontach studenckich/free),
+# aplikacja skalowana do zera (min 0, mieści się w darmowej puli Container Apps), bez Log Analytics.
+# Na czas demo: ./infra/azure/power.sh demo-on (bez zimnego startu), potem power.sh demo-off.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 # shellcheck source=env.sh
@@ -27,6 +30,7 @@ if exists az postgres flexible-server show -g "$RG" -n "$PG"; then
 else
   az postgres flexible-server create -g "$RG" -n "$PG" -l "$LOC" \
     --tier Burstable --sku-name Standard_B1ms --storage-size 32 --version 16 \
+    --zonal-resiliency Disabled --geo-redundant-backup Disabled --backup-retention 7 \
     --admin-user "$PG_USER" --admin-password "$PG_PASSWORD" \
     --public-access 0.0.0.0 --yes -o none
 fi
@@ -43,7 +47,8 @@ step "4. Środowisko Container Apps $CAE"
 if exists az containerapp env show -g "$RG" -n "$CAE"; then
   echo "jest"
 else
-  az containerapp env create -g "$RG" -n "$CAE" -l "$LOC" -o none
+  # Bez Log Analytics (opłata za GB logów). `az containerapp logs show` dalej działa (strumień na żywo).
+  az containerapp env create -g "$RG" -n "$CAE" -l "$LOC" --logs-destination none -o none
 fi
 
 step "5. Aplikacja $APP (obraz testowy, adres HTTPS)"
@@ -52,8 +57,8 @@ if exists az containerapp show -g "$RG" -n "$APP"; then
 else
   az containerapp create -g "$RG" -n "$APP" --environment "$CAE" \
     --image mcr.microsoft.com/k8se/quickstart:latest \
-    --target-port 80 --ingress external --min-replicas 1 --max-replicas 1 \
-    --system-assigned -o none
+    --target-port 80 --ingress external --min-replicas 0 --max-replicas 1 \
+    --cpu 0.5 --memory 1.0Gi --system-assigned -o none
 fi
 
 step "6. Dostęp do rejestru, sekret bazy, zmienne środowiskowe"
@@ -73,3 +78,4 @@ fqdn=$(app_fqdn)
 step "GOTOWE: infrastruktura"
 echo "Adres aplikacji: https://$fqdn   (wpisz do docs/status/AZURE.md)"
 echo "Port 8080 ustawi deploy.sh razem z pierwszym prawdziwym obrazem. Dalej: ./infra/azure/deploy.sh"
+echo "Koszty: aplikacja skaluje się do zera (pierwsze wejście po przerwie ~20–40 s). Demo: ./infra/azure/power.sh demo-on"

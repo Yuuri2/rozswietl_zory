@@ -39,6 +39,28 @@ export SUFFIX=4821                 # tylko za pierwszym razem; zapisuje się w ~
 - Przy błędzie `deploy.sh` wypisuje ostatnie 60 linii logów aplikacji.
 - Wynik zapisz w `docs/status/AZURE.md` (bez sekretów).
 
+### Tryb oszczędny (budżet 5–10 USD)
+| Zasób | Ustawienie w skryptach | Koszt orientacyjny |
+|---|---|---|
+| PostgreSQL | B1ms, 32 GB, bez HA i geo-backupu | 0 USD w darmowej puli (750 h/mies.); bez niej ~0,5 USD/dobę |
+| Container Apps | min 0 / max 1 replika, 0,5 vCPU, 1 GiB | ~0 USD (darmowa pula); `demo-on` ~0,3–0,5 USD/dobę |
+| Log Analytics | brak (`--logs-destination none`) | 0 USD |
+| ACR Basic | jedyny stały koszt | ~0,17 USD/dobę (~5 USD/mies.) |
+| `az acr build` | ~8 min na deploy | grosze |
+
+- Na demo: `./infra/azure/power.sh demo-on`, po demo `demo-off`. Przerwa: `pause`, powrót: `resume`.
+- Pierwsze wejście po przerwie trwa ~20–40 s (zimny start), bo aplikacja skaluje się do zera.
+- Darmową pulę sprawdź w portalu: Subskrypcja → „Free services” (PostgreSQL Flexible Server B1MS).
+- Budżet: portal → Cost Management → Budgets → 10 USD, alerty e-mail przy 50% i 90%.
+- Po hackathonie usuń grupę zasobów w portalu (robi to tylko człowiek, świadomie); bez tego ACR liczy dalej.
+
+### Sekrety
+- Hasło bazy: tylko `~/.rozswietl-pg` (poza repo) i sekret `db-password` w Container App (`secretref`).
+  W repo, obrazie i zmiennych środowiskowych w postaci jawnej go nie ma. Zachowaj kopię w menedżerze haseł.
+- `deploy.sh` przed budową sprawdza, czy hasło nie trafiło do plików repo, i przerywa, gdy je znajdzie.
+- `.gitignore`: `.env*`, `*.pem`, `*.key`, `*.pfx`, `*.p12`, `*.tfstate*`, `.azure/`. `.dockerignore`: `**/.env*`.
+- `docs/status/AZURE.md`: tylko adres, TAG i daty.
+
 ## Krok 0. Przygotowanie (raz)
 ```bash
 az login
